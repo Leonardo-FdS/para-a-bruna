@@ -347,7 +347,6 @@ body.final #setas { visibility: hidden; }
 /* ---------- paradas ---------- */
 .paradas-titulo { font-family: var(--titulo); font-weight: 400; font-size: 34px; margin: 34px 0 10px; }
 .paradas-mapa { border-top: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; }
-.parada-pino { animation: aparece .5s both; }
 .parada-num { font-family: var(--titulo); font-size: 14px; fill: #fff; }
 .paradas { list-style: none; margin-top: 16px; display: grid; gap: 16px; }
 .parada { display: flex; align-items: center; gap: 12px; }
@@ -359,3 +358,14 @@ body.final #setas { visibility: hidden; }
 .parada:nth-child(even) .parada-foto { transform: rotate(2deg); }
 .parada-nome { font-family: var(--titulo); font-size: 24px; line-height: 1.1; }
 .parada-leg { font-size: 20px; opacity: .75; line-height: 1.15; }
+
+/* entrada do cap. 5 (só a entrada: se não animar, tudo aparece igual) */
+.encontro.anima .papel { animation: aparece .8s .4s backwards; }
+.encontro.anima .mapa-moldura { animation: cai .8s .6s cubic-bezier(.3,1.4,.5,1) backwards; }
+.encontro.anima .etiqueta { animation: carimbaEtiqueta .5s 1.5s ease-out backwards; }
+.encontro.anima .lugar { animation: aparece .6s 2s backwards; }
+.encontro.anima .encontro-fotos .perolas { animation: cresce .7s 2.3s backwards; }
+.encontro.anima .encontro-fotos .ef1 { animation-delay: 2.5s; }
+.encontro.anima .parada-pino { animation: aparece .5s backwards; }
+@keyframes cai { from { opacity: 0; transform: translateY(-60px) rotate(-8deg); } }
+@keyframes carimbaEtiqueta { from { opacity: 0; transform: scale(2.2) rotate(-10deg); } }

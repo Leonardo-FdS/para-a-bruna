@@ -312,6 +312,7 @@ CAP[5] = {
         </li>`).join('')}</ol>` : ''}
     </div>`;
   },
+  entrar: sec => reanimar($('.encontro', sec), 'anima'),
 };
 
 // ---------------- 6. músicas ----------------
@@ -567,7 +568,7 @@ function fogos() {
 }
 
 // ---------------- diagnóstico: abra o site com #debug ----------------
-const VERSAO = '4';
+const VERSAO = '5';
 if (location.hash.includes('debug')) {
   const caixa = document.createElement('pre');
   caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:55vh;overflow:auto;margin:0;padding:10px;' +
