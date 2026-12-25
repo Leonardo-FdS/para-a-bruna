@@ -7,7 +7,7 @@ window.CONTEUDO = {
   titulo: 'Capítulo 1: Nós',
 
   capa: {
-    fotos: ['fotos/exemplo-1.jpg', 'fotos/exemplo-2.jpg', 'fotos/exemplo-3.jpg'],
+    fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg', 'fotos/exemplo-3.svg'],
     convite: 'toque para abrir',
   },
 
@@ -20,9 +20,9 @@ window.CONTEUDO = {
   ],
 
   antes: {
-    eu: 'fotos/exemplo-1.jpg', euLegenda: 'mini eu ♡',
-    voce: 'fotos/exemplo-2.jpg', voceLegenda: 'mini você ♡',
-    nos: 'fotos/exemplo-3.jpg', nosLegenda: 'nós ♡',
+    eu: 'fotos/exemplo-1.svg', euLegenda: 'mini eu ♡',
+    voce: 'fotos/exemplo-2.svg', voceLegenda: 'mini você ♡',
+    nos: 'fotos/exemplo-3.svg', nosLegenda: 'nós ♡',
   },
 
   longe: {
@@ -52,21 +52,21 @@ window.CONTEUDO = {
 
   encontro: {
     etiqueta: 'me leva de volta pra esse dia',
-    mapa: 'fotos/exemplo-mapa.jpg',
+    mapa: 'fotos/exemplo-mapa.svg',
     lugar: '[Nome do lugar]',
-    fotos: ['fotos/exemplo-1.jpg', 'fotos/exemplo-2.jpg'],
+    fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg'],
   },
 
   musicas: {
     playlist: 'https://open.spotify.com/',
     // spotifyId: o código depois de /track/ no link da música
     faixas: [
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 1', artista: 'Artista', capa: 'fotos/exemplo-1.jpg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 2', artista: 'Artista', capa: 'fotos/exemplo-2.jpg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 3', artista: 'Artista', capa: 'fotos/exemplo-3.jpg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 4', artista: 'Artista', capa: 'fotos/exemplo-1.jpg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 5', artista: 'Artista', capa: 'fotos/exemplo-2.jpg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 6', artista: 'Artista', capa: 'fotos/exemplo-3.jpg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 1', artista: 'Artista', capa: 'fotos/exemplo-1.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 2', artista: 'Artista', capa: 'fotos/exemplo-2.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 3', artista: 'Artista', capa: 'fotos/exemplo-3.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 4', artista: 'Artista', capa: 'fotos/exemplo-1.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 5', artista: 'Artista', capa: 'fotos/exemplo-2.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 6', artista: 'Artista', capa: 'fotos/exemplo-3.svg', frase: 'Por que essa me lembra você…' },
     ],
   },
 
@@ -99,16 +99,16 @@ window.CONTEUDO = {
   },
 
   quebra: {
-    foto: 'fotos/exemplo-3.jpg',
+    foto: 'fotos/exemplo-3.svg',
     dica: 'toque em duas peças para trocar',
     frase: 'você me completa ♥',
   },
 
   universo: [
-    { img: 'fotos/exemplo-1.jpg', legenda: 'casal 1' },
-    { img: 'fotos/exemplo-2.jpg', legenda: 'casal 2' },
-    { img: 'fotos/exemplo-3.jpg', legenda: 'casal 3' },
-    { img: 'fotos/exemplo-1.jpg', legenda: 'casal 4' },
+    { img: 'fotos/exemplo-1.svg', legenda: 'casal 1' },
+    { img: 'fotos/exemplo-2.svg', legenda: 'casal 2' },
+    { img: 'fotos/exemplo-3.svg', legenda: 'casal 3' },
+    { img: 'fotos/exemplo-1.svg', legenda: 'casal 4' },
   ],
 
   carta: {

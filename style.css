@@ -66,3 +66,111 @@ img.quebrada { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.r { color: var(--vermelho); }
+
+/* ---------- capa ---------- */
+.capa { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-top: 10px; }
+.capa-fotos { position: relative; width: 100%; height: 230px; }
+.capa-fotos .perolas { position: absolute; width: 31%; aspect-ratio: 4/5; transition: transform 1s, opacity 1s; }
+.cf0 { left: 1%; top: 0; transform: rotate(-6deg); }
+.cf1 { left: 34.5%; top: 50px; transform: rotate(2deg); }
+.cf2 { right: 1%; top: 6px; transform: rotate(6deg); }
+.capa-titulo { font-family: var(--titulo); font-weight: 400; text-align: center; line-height: 1; }
+.capa-titulo .t1 { display: block; font-size: 46px; }
+.capa-titulo .t2 { display: block; font-size: 84px; }
+.capa-abrir { font-size: 22px; opacity: .7; padding: 12px 20px; animation: flutua 2.4s ease-in-out infinite; }
+@keyframes flutua { 50% { transform: translateY(6px); } }
+
+/* ---------- 1. antes de nós ---------- */
+.antes { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.antes-linha { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.a-item { text-align: center; }
+.a-item p { font-size: 22px; margin-top: 8px; }
+.a-eu, .a-voce { width: 40%; }
+.a-eu .perolas, .a-voce .perolas { aspect-ratio: 4/5; }
+.a-nos { width: 62%; }
+.a-nos .perolas { aspect-ratio: 4/5; }
+.a-op { font-family: var(--titulo); font-size: 44px; }
+.antes .a-eu, .antes .a-voce, .antes .a-op, .antes .a-nos { opacity: 0; }
+.antes.junto .a-eu { animation: deEsq .9s .1s both; }
+.antes.junto .a-voce { animation: deDir .9s .1s both; }
+.antes.junto .a-mais { animation: aparece .5s .9s both; }
+.antes.junto .a-igual { animation: aparece .5s 1.5s both; }
+.antes.junto .a-nos { animation: cresce .9s 1.9s both; }
+@keyframes deEsq { from { opacity: 0; transform: translateX(-60px) rotate(-8deg); } to { opacity: 1; transform: rotate(-3deg); } }
+@keyframes deDir { from { opacity: 0; transform: translateX(60px) rotate(8deg); } to { opacity: 1; transform: rotate(3deg); } }
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cresce { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- 2. de longe ---------- */
+.longe-mapa { width: 100%; height: auto; overflow: visible; }
+.longe-mapa text { font-family: var(--letra); font-size: 20px; fill: var(--texto); }
+@keyframes revela { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.longe.anima .longe-mapa { animation: revela 1.8s ease-out both; }
+.longe-km { text-align: center; font-family: var(--titulo); font-size: 44px; color: var(--amarelo); margin: 4px 0 16px; }
+.longe-txt { margin-bottom: 12px; line-height: 1.25; }
+
+/* ---------- 3. tropeços ---------- */
+.trop-intro { font-size: 24px; opacity: .8; margin-bottom: 14px; }
+.estrada { position: relative; padding-left: 34px; }
+.estrada::before {
+  content: ''; position: absolute; left: 10px; top: 0; bottom: 0; border-left: 3px dashed rgba(242,242,242,.7);
+}
+.estrada.anima::before { animation: desce 6s linear both; }
+@keyframes desce { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.tropeco {
+  background: var(--manteiga); color: #222; padding: 10px 14px; margin-bottom: 18px; border-radius: 3px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.45); opacity: 0; transform: translateY(14px) rotate(-1.5deg);
+  transition: opacity .6s, transform .6s;
+}
+.tropeco:nth-child(even) { transform: translateY(14px) rotate(1.5deg); }
+.tropeco.visivel { opacity: 1; transform: rotate(-1.5deg); }
+.tropeco.visivel:nth-child(even) { transform: rotate(1.5deg); }
+.t-antes { position: relative; font-size: 24px; }
+.t-antes::after {
+  content: ''; position: absolute; left: -2px; right: -2px; top: 55%; height: 3px; background: var(--vermelho);
+  transform: scaleX(0); transform-origin: left; transition: transform .5s;
+}
+.t-depois { display: block; font-family: var(--titulo); font-size: 26px; color: #111; opacity: 0; transition: opacity .6s .45s; }
+.tropeco.riscado .t-antes::after { transform: scaleX(1); }
+.tropeco.riscado .t-antes { opacity: .6; }
+.tropeco.riscado .t-depois { opacity: 1; }
+.trop-fim { font-family: var(--titulo); font-size: 28px; color: var(--amarelo); opacity: 0; transition: opacity .8s; }
+.trop-fim.visivel { opacity: 1; }
+
+/* ---------- 4. o dia 19 ---------- */
+.cal { text-align: center; }
+.cal-mes { font-family: var(--titulo); font-size: 52px; line-height: 1; }
+.cal-ano { font-size: 34px; color: var(--amarelo); }
+.onda { width: 100%; height: 14px; margin: 4px 0 14px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px 0; font-family: var(--titulo); }
+.sem { color: var(--amarelo); font-size: 22px; }
+.dia { font-size: 25px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.dia-especial {
+  position: relative; color: #fff; font-family: var(--titulo); font-size: 22px; z-index: 0;
+}
+.dia-especial::before {
+  content: '♥'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--vermelho); font-size: 58px; z-index: -1; animation: pulsa 1.2s ease-in-out infinite;
+}
+@keyframes pulsa { 0%,100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+.frase19 { font-family: var(--titulo); font-size: 30px; margin-top: 26px; opacity: 0; transform: translateY(10px); transition: .8s; }
+.frase19.visivel { opacity: 1; transform: none; }
+
+/* ---------- 5. o primeiro encontro ---------- */
+.encontro { position: relative; padding-top: 6px; }
+.papel {
+  position: absolute; left: -22px; right: -22px; top: 70px; height: 360px; z-index: 0;
+  clip-path: polygon(0 12%, 8% 9%, 15% 13%, 24% 8%, 33% 12%, 45% 6%, 55% 10%, 66% 5%, 78% 9%, 88% 4%, 100% 8%, 100% 100%, 0 100%);
+}
+.mapa-moldura { position: relative; z-index: 1; background: var(--vermelho); padding: 14px; width: 88%; transform: rotate(-1.5deg); box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.mapa-moldura img { width: 100%; aspect-ratio: 10/7; object-fit: cover; background: #ddd; }
+.etiqueta {
+  position: relative; z-index: 2; display: inline-block; background: var(--vermelho); color: #fff;
+  padding: 4px 10px; margin: -14px 0 0 40%; transform: rotate(3deg); font-size: 22px;
+}
+.lugar { position: relative; z-index: 1; display: inline-block; background: var(--manteiga); padding: 0 8px; color: #222; font-family: var(--titulo); font-size: 26px; margin: 14px 0 0 8px; }
+.encontro-fotos { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 34px; padding: 0 6px; }
+.encontro-fotos .perolas { aspect-ratio: 4/5; }
+.ef0 { transform: rotate(-3deg); } .ef1 { transform: rotate(3deg); }
