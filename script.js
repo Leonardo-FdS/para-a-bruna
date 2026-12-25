@@ -26,9 +26,13 @@ function montar() {
     sec.className = 'page';
     sec.dataset.cap = i;
     const cap = CAP[i] || {};
-    sec.innerHTML = (i ? cabecalho(i) : '') + (cap.html ? cap.html() : '');
+    sec.innerHTML = i ? cabecalho(i) : '';
     livro.append(sec);
-    cap.ligar && cap.ligar(sec);
+    // um erro no conteudo.js quebra só o próprio capítulo, não o livro inteiro
+    try {
+      if (cap.html) sec.insertAdjacentHTML('beforeend', cap.html());
+      cap.ligar && cap.ligar(sec);
+    } catch (e) { console.error(`capítulo ${i}: confira o conteudo.js`, e); }
   }
   paginas = $$('.page');
   // atalho para editar: index.html#p=5 abre direto no capítulo 5
@@ -81,6 +85,7 @@ function ligarNavegacao() {
   $('#prox').onclick = () => irPara(atual + 1);
   $('#ant').onclick = () => irPara(atual - 1);
   addEventListener('keydown', e => {
+    if (document.body.classList.contains('final')) return;
     if (e.key === 'ArrowRight') irPara(atual + 1);
     if (e.key === 'ArrowLeft') irPara(atual - 1);
   });
@@ -90,7 +95,7 @@ function ligarNavegacao() {
   livro.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
   livro.addEventListener('pointercancel', () => { x0 = null; });
   livro.addEventListener('pointerup', e => {
-    if (x0 === null) return;
+    if (x0 === null || document.body.classList.contains('final')) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
     x0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) irPara(atual + (dx < 0 ? 1 : -1));
@@ -113,10 +118,10 @@ function limparSequencia(sec) { (timers[sec.dataset.cap] || []).forEach(clearTim
 // ---------------- capa ----------------
 CAP[0] = {
   html: () => {
-    const [t1, t2] = C.titulo.split(':');
+    const [t1, t2 = ''] = C.titulo.split(/:(.*)/);
     return `<div class="capa">
       <div class="capa-fotos">${C.capa.fotos.map((f, i) => `<div class="perolas cf${i}">${foto(f)}</div>`).join('')}</div>
-      <h1 class="capa-titulo"><span class="t1">${esc(t1)}:</span><span class="t2">${esc(t2.trim())} <span class="r">♥</span></span></h1>
+      <h1 class="capa-titulo"><span class="t1">${esc(t1)}${t2 ? ':' : ''}</span><span class="t2">${esc(t2.trim())} <span class="r">♥</span></span></h1>
       <button class="capa-abrir">${esc(C.capa.convite)} ↓</button>
       <div class="capa-final" aria-live="polite">
         ${(() => { const [a, b = ''] = C.final.titulo2027.split('—'); return `<p class="n1">${esc(a.trim())}</p><p class="n2">${esc(b.trim())}</p>`; })()}

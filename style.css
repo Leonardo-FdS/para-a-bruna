@@ -20,7 +20,7 @@ s { text-decoration-color: var(--vermelho); text-decoration-thickness: 2px; }
   position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
   padding: 58px 22px 90px; visibility: hidden;
   background: var(--ruido), radial-gradient(circle at 30% 15%, #262626 0, var(--papel) 70%);
-  transform-origin: left center; backface-visibility: hidden;
+  transform-origin: left center; backface-visibility: hidden; touch-action: pan-y;
   box-shadow: inset 14px 0 18px -14px rgba(0,0,0,.9);
 }
 .page.atual, .page.saindo, .page.entrando { visibility: visible; }
