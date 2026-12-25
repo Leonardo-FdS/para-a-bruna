@@ -49,7 +49,7 @@ window.CONTEUDO = {
 
   tropecos: {
     intro: 'Nem sempre foi fácil…',
-    dica: 'toque nas nuvens pra espantar a chuva',
+    dica: 'passe o dedo pra desembaçar a janela',
     lista: [
       { antes: 'a distância', depois: 'só um número' },
       { antes: 'a saudade', depois: 'virou combustível' },
