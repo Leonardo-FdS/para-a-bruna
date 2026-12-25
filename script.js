@@ -230,6 +230,85 @@ CAP[5] = {
   },
 };
 
+// ---------------- 6. músicas ----------------
+CAP[6] = {
+  html: () => {
+    const m = C.musicas;
+    return `<div class="vinis">${m.faixas.map((f, i) => `
+        <button class="vinil-item" data-i="${i}">
+          <span class="vinil"><span class="vinil-capa">${foto(f.capa)}</span></span>
+          <span class="vinil-titulo">${esc(f.titulo)}</span>
+          <span class="vinil-artista">${esc(f.artista)}</span>
+        </button>`).join('')}</div>
+      <p class="dica">toque num disco ♪</p>
+      <div class="player"></div>
+      <a class="playlist" href="${esc(m.playlist)}" target="_blank" rel="noopener">♫ ouvir nossa playlist</a>`;
+  },
+  ligar: sec => {
+    $$('.vinil-item', sec).forEach(b => b.onclick = () => {
+      const f = C.musicas.faixas[b.dataset.i];
+      $$('.vinil-item', sec).forEach(x => x.classList.toggle('tocando', x === b));
+      $('.dica', sec).style.display = 'none';
+      $('.player', sec).innerHTML = `<p class="player-frase">“${esc(f.frase)}”</p>
+        <iframe src="https://open.spotify.com/embed/track/${encodeURIComponent(f.spotifyId)}?utm_source=generator&theme=0"
+          height="80" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    });
+  },
+  // sair do capítulo para a música
+  sair: sec => {
+    $('.player', sec).innerHTML = '';
+    $$('.vinil-item', sec).forEach(x => x.classList.remove('tocando'));
+    $('.dica', sec).style.display = '';
+  },
+};
+
+// ---------------- 7. meu coração ----------------
+const CORES_FATIAS = ['#e8e6ee', '#ffd0e6', '#ff8cc6', '#ff4fa3'];
+CAP[7] = {
+  html: () => {
+    const c = C.coracao, cx = 100, cy = 92, r = 220;
+    const total = c.fatias.reduce((s, f) => s + f.peso, 0);
+    let ang = 150;  // começa à esquerda, as fatias pequenas ficam do lado esquerdo
+    const pt = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+    const fatias = c.fatias.map((f, i) => {
+      const varre = 360 * f.peso / total, [x0, y0] = pt(ang), [x1, y1] = pt(ang + varre);
+      const d = `M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${varre > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z`;
+      ang += varre;
+      const cor = i === c.fatias.length - 1 ? '#ff4fa3' : CORES_FATIAS[i % 3];
+      return `<path class="fatia" data-i="${i}" d="${d}" fill="${cor}"/>`;
+    }).join('');
+    return `<p class="coracao-sub">${esc(c.subtitulo)}</p>
+      <svg class="coracao" viewBox="0 0 200 190" role="img" aria-label="coração">
+        <clipPath id="clip-coracao"><path d="M100 182C40 132 2 98 2 56 2 22 30 2 56 2c20 0 36 11 44 27C108 13 124 2 144 2c26 0 54 20 54 54 0 42-38 76-98 126z"/></clipPath>
+        <g clip-path="url(#clip-coracao)">${fatias}</g>
+      </svg>
+      <ul class="legenda">${c.fatias.map((f, i) => `
+        <li data-i="${i}"><span class="bolinha" style="background:${i === c.fatias.length - 1 ? '#ff4fa3' : CORES_FATIAS[i % 3]}"></span>
+          <span class="leg-falso">${esc(f.falso)}</span> <span class="leg-real">${esc(f.real)}</span></li>`).join('')}</ul>
+      <p class="dica">${esc(c.dica)}</p>`;
+  },
+  ligar: sec => {
+    const revela = i => {
+      $(`.legenda li[data-i="${i}"]`, sec).classList.add('revelado');
+      reanimar($(`.fatia[data-i="${i}"]`, sec), 'pulo');
+    };
+    $$('.fatia, .legenda li', sec).forEach(el => el.addEventListener('click', () => revela(el.dataset.i)));
+  },
+};
+
+// ---------------- 8. A–Z ----------------
+CAP[8] = {
+  html: () => `<p class="az-conta"><span>0</span>/${C.az.length}</p>
+    <div class="az">${C.az.map(([l, m]) => `<button class="az-item"><b>${esc(l)}</b><span class="az-motivo">${esc(m)}</span></button>`).join('')}</div>`,
+  ligar: sec => {
+    const conta = $('.az-conta span', sec);
+    $$('.az-item', sec).forEach(b => b.onclick = () => {
+      b.classList.add('revelado');
+      conta.textContent = $$('.az-item.revelado', sec).length;
+    });
+  },
+};
+
 // ---------------- início ----------------
 montar();
 ligarNavegacao();
