@@ -54,6 +54,7 @@ async function irPara(i, { rapido = false } = {}) {
   const de = atual, velha = paginas[de], nova = paginas[i];
   (CAP[de] || {}).sair?.(velha);
   nova.scrollTop = 0;
+  (CAP[i] || {}).entrar?.(nova);   // a entrada do capítulo começa enquanto a folha vira
   const dur = rapido ? 130 : 750, easing = 'cubic-bezier(.45,.05,.3,1)';
   const fechada = { transform: 'rotateY(-105deg)', filter: 'brightness(.4)' };
   const aberta = { transform: 'rotateY(0)', filter: 'brightness(1)' };
@@ -76,7 +77,6 @@ async function irPara(i, { rapido = false } = {}) {
   atual = i;
   atualizarUI();
   ocupado = false;
-  (CAP[i] || {}).entrar?.(nova);
   window.dispatchEvent(new CustomEvent('pagina', { detail: { de, para: i } }));
 }
 
@@ -88,17 +88,18 @@ function ligarNavegacao() {
     if (e.key === 'ArrowRight') irPara(atual + 1);
     if (e.key === 'ArrowLeft') irPara(atual - 1);
   });
-  // swipe: só conta arrasto horizontal > 50px e maior que o vertical
+  // swipe: só conta arrasto horizontal > 50px e maior que o vertical.
+  // Usa touch events (e não pointer events): o Chrome do Android cancela os pointer events
+  // assim que acha que o gesto é rolagem, e o arraste se perdia.
   let x0 = null, y0 = 0;
   const livro = $('#livro');
-  livro.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
-  livro.addEventListener('pointercancel', () => { x0 = null; });
-  livro.addEventListener('pointerup', e => {
+  livro.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  livro.addEventListener('touchend', e => {
     if (x0 === null || document.body.classList.contains('final')) return;
-    const dx = e.clientX - x0, dy = e.clientY - y0;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
     x0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) irPara(atual + (dx < 0 ? 1 : -1));
-  });
+  }, { passive: true });
 }
 
 // Os capítulos se registram em CAP abaixo; a montagem roda no fim do arquivo.
@@ -129,7 +130,8 @@ CAP[0] = {
       </div>
     </div>`;
   },
-  ligar: sec => { $('.capa-abrir', sec).onclick = () => irPara(1); },
+  // tocar em qualquer lugar da capa abre o livro (menos depois da virada final)
+  ligar: sec => { $('.capa', sec).onclick = () => { if (!document.body.classList.contains('final') && !$('.capa', sec).classList.contains('virada')) irPara(1); }; },
 };
 
 // ---------------- 1. antes de nós ----------------
