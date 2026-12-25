@@ -129,7 +129,7 @@ window.CONTEUDO = {
   },
 
   quebra: {
-    foto: 'fotos/exemplo-3.svg',
+    foto: 'fotos/exemplo-quebra.svg',
     dica: 'toque em duas peças para trocar',
     frase: 'você me completa ♥',
   },

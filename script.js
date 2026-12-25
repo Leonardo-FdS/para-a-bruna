@@ -201,30 +201,32 @@ async function abertura() {
   ab.classList.add('abrindo');
   const r = env.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3, w = innerWidth, h = innerHeight;
   const comFaixa = t => `<div class="aviao-voo"><span class="faixa">${esc(t)}</span><span class="faixa-corda"></span>${AVIAO}</div>`;
-  await espera(700);
+  await espera(800);
   som.tocar('vuush');
-  voar(comFaixa(a.faixa1), [cx, cy], [cx + 60, cy - 300], [w + 260, h * .1], { dur: 2000, escala: [.25, 1] });
-  await espera(900);
-  ab.classList.add('sem-envelope');
-  await espera(1500);
-  som.tocar('vuush');
-  voar(comFaixa(a.faixa2), [-300, h * .34], [w / 2, h * .12], [w + 300, h * .3], { dur: 3400 });
+  voar(comFaixa(a.faixa1), [cx, cy], [cx + 60, cy - 300], [w + 260, h * .1], { dur: 3600, escala: [.25, 1] });
   await espera(1600);
+  ab.classList.add('sem-envelope');
+  await espera(2400);
+  som.tocar('vuush');
+  // segunda passagem, devagar; no meio do caminho (t = .5) o avião está em (w/2, .22h)
+  voar(comFaixa(a.faixa2), [-300, h * .34], [w / 2, h * .12], [w + 300, h * .3], { dur: 6000 });
+  await espera(3000);
   // o avião solta um coração, que cai e vira o livro
   const coracao = await voar(`<div class="ab-coracao">${CORACAO('#e0262b')}</div>`,
-    [w / 2, h * .2], [w / 2 + 30, h * .25], [w / 2, h * .52], { dur: 1000, gira: false, easing: 'cubic-bezier(.5,0,.9,.5)', sai: false });
+    [w / 2, h * .22], [w / 2 + 30, h * .28], [w / 2, h * .52], { dur: 1300, gira: false, easing: 'cubic-bezier(.5,0,.9,.5)', sai: false });
   som.tocar('pop');
   explosao(w / 2, h * .52, { n: 18, raio: 140 });
   if (coracao) {
     const cora = $('.ab-coracao', coracao);
-    await cora.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .3 }, { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1.25)', offset: .7 }, { transform: 'scale(1)' }], 900).finished;
+    await cora.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: .3 }, { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1.25)', offset: .7 }, { transform: 'scale(1)' }], 1000).finished;
     som.tocar('vuush');
+    // a capa começa a entrar por baixo agora (as animações dela escondem tudo até a vez de cada parte)
+    entrarPagina(0);
     ab.classList.add('saindo');
     await cora.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(45)', opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' }).finished;
     coracao.remove();
-  }
+  } else entrarPagina(0);
   ab.remove();
-  entrarPagina(0);
 }
 
 // ---------------- capa ----------------
@@ -312,8 +314,8 @@ CAP[1] = {
         if (!ini) return;
         ini = null;
         el.classList.remove('pegando');
-        if (!moveu) juntar();                       // um toque também junta
-        else if (!juntou) el.style.transform = '';  // volta pro lugar
+        el.style.transform = '';                   // não chegou perto: volta pro lugar
+        if (!moveu) reanimar(el.querySelector('.pola'), 'chacoalha');   // só tocar não junta: tem que arrastar
       };
       el.addEventListener('pointerup', solta);
       el.addEventListener('pointercancel', solta);
@@ -353,33 +355,60 @@ const emoji = (xy, e, tam = 24, cls = '') => `<text x="${xy[0]}" y="${xy[1]}" fo
 const rotulo = (xy, nome, dy = 0) => `<text x="${xy[0]}" y="${xy[1] + dy}" text-anchor="middle" class="mapa-rotulo">${esc(nome)}</text>`;
 const aviaoSvg = (w = 44) => AVIAO.replace('<svg ', `<svg x="${-w / 2}" y="${-w * .26}" width="${w}" height="${w * .52}" `);
 
-// ---------------- 2. de longe: o avião voa e os km chegam a zero ----------------
+// ---------------- cenas 3D (CSS): tabuleiro inclinado com coisas "em pé" ----------------
+// Dentro de um .mesa3d, um .em-pe fica de frente para a câmera (desfaz a inclinação da mesa).
+// --rx/--rz são registradas no CSS (@property), então a câmera pode girar com transição.
+const emPe = (x, y, html, { cls = '', alto = 0, tam = 0 } = {}) =>
+  `<span class="em-pe ${cls}" style="left:${x}px;top:${y}px;--alto:${alto}px;${tam ? `font-size:${tam}px` : ''}">${html}</span>`;
+
+// avião visto de cima, apontando para a direita
+const AVIAO_TOPO = `<svg class="aviao-topo" viewBox="0 0 60 60" aria-hidden="true">
+  <path d="M8 27 L3 16 L9 16 L15 26Z M8 33 L3 44 L9 44 L15 34Z" fill="#e0262b" stroke="#3a2a2a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M24 26 L33 3 L40 3 L37 26Z M24 34 L33 57 L40 57 L37 34Z" fill="#fde2ea" stroke="#3a2a2a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M6 30 Q6 25.5 12 25.5 L46 25.5 Q56 26.5 58.5 30 Q56 33.5 46 34.5 L12 34.5 Q6 34.5 6 30Z" fill="#fff" stroke="#3a2a2a" stroke-width="1.4"/>
+  <path d="M50 27.5 Q55.5 28.5 56 30 Q55.5 31.5 50 32.5Z" fill="#8cc4e6"/>
+  <path d="M35 13.5c-.8-1.4-2.9-.6-2 1l2 2 2-2c.9-1.6-1.2-2.4-2-1z" fill="#ff4fa3"/>
+</svg>`;
+
+// ---------------- 2. de longe: voo 3D de SP até Timbó, os km chegam a zero ----------------
+const LONGE = { w: 340, h: 300 };
+function geoLonge() {
+  const { eu, ela } = C.longe;
+  const m = enquadra([[eu.lat, eu.lon], [ela.lat, ela.lon]], LONGE.w, LONGE.h, .45);
+  const a = m.xy(eu.lat, eu.lon), b = m.xy(ela.lat, ela.lon);
+  return { m, a, b, c: [(a[0] + b[0]) / 2 - 80, (a[1] + b[1]) / 2 - 20] };   // curva pelo interior, longe do mar
+}
 CAP[2] = {
   trava: true,
   html: () => {
     const { eu, ela, texto } = C.longe;
-    const m = enquadra([[eu.lat, eu.lon], [ela.lat, ela.lon]], 340, 300, .45);
-    const a = m.xy(eu.lat, eu.lon), b = m.xy(ela.lat, ela.lon);
-    const c = [(a[0] + b[0]) / 2 - 80, (a[1] + b[1]) / 2 - 20];   // curva pelo interior, longe do mar
+    const { m, a, b, c } = geoLonge();
     const uf = (nome, lat, lon) => { const [x, y] = m.xy(lat, lon); return `<text x="${x}" y="${y}" class="mapa-uf">${nome}</text>`; };
-    const cartas = [.3, .62].map(t => emoji(pontoNaCurva(b, c, a, t).map((v, k) => v + (k ? -14 : 14)), '💌', 18, 'boia'));
+    const arvores = [[-24.4, -49.6], [-25.6, -50.4], [-26.2, -49.0], [-23.2, -47.4], [-27.4, -50.0], [-24.9, -48.1]]
+      .map(([la, lo], i) => emPe(...m.xy(la, lo), i % 2 ? '🌳' : '🌲', { tam: 20 })).join('');
+    const nuvens = [[60, 70, 70, 0], [250, 120, 95, 1], [150, 220, 60, 2], [40, 250, 85, 3]]
+      .map(([x, y, alto, i]) => emPe(x, y, '☁️', { cls: `nuvem3d n${i}`, alto, tam: 34 + i * 4 })).join('');
     return `<div class="longe">
-      <div class="mapa-cartao">
-        <svg viewBox="${m.viewBox}" class="mapa longe-mapa" aria-label="mapa de ${esc(ela.nome)} até ${esc(eu.nome)}">
-          ${m.fundo}
-          ${ondas([m.xy(-24.6, -45.6), m.xy(-25.9, -46.6), m.xy(-27.3, -47.6), m.xy(-23.9, -44.6)])}
-          ${uf('SP', -22.9, -48.4)}${uf('PR', -24.9, -51.2)}${uf('SC', -27.25, -50.6)}
-          <text x="${m.xy(-25.1, -46.1).join('" y="')}" class="mapa-mar">oceano atlântico</text>
-          ${emoji(m.xy(-26.6, -47.1), '⛵', 20, 'veleiro')}${emoji(m.xy(-24.9, -48.9), '🌸', 16)}${emoji(m.xy(-27.6, -48.0), '🐚', 16)}
-          <path d="M${b} Q${c} ${a}" class="rota" pathLength="1"/>
-          <path d="M${b} Q${c} ${a}" class="rastro" pathLength="1"/>
-          ${cartas.join('')}
-          ${emoji([a[0], a[1] - 4], '🏡', 28)}${emoji([b[0], b[1] - 4], '🏙️', 28)}
-          ${emoji([a[0] + 16, a[1] - 24], '💖', 14, 'brilha')}${emoji([b[0] + 16, b[1] - 24], '💖', 14, 'brilha')}
-          ${rotulo(a, eu.nome, 28)}${rotulo(b, ela.nome, -26)}
-          <g class="aviao-mapa" transform="translate(${b})">${aviaoSvg(46)}</g>
-        </svg>
-        <span class="fita f1"></span><span class="fita f2"></span>
+      <div class="cena3d sem-arraste" role="button" aria-label="toque para o avião decolar">
+        <div class="mesa3d" style="width:${LONGE.w}px;height:${LONGE.h}px">
+          <svg viewBox="${m.viewBox}" class="mapa longe-mapa" aria-hidden="true">
+            ${m.fundo}
+            ${ondas([m.xy(-24.6, -45.6), m.xy(-25.9, -46.6), m.xy(-27.3, -47.6), m.xy(-23.9, -44.6)])}
+            ${uf('SP', -22.9, -48.4)}${uf('PR', -24.9, -51.2)}${uf('SC', -27.25, -50.6)}
+            <text x="${m.xy(-25.1, -46.1).join('" y="')}" class="mapa-mar">oceano atlântico</text>
+            <path d="M${b} Q${c} ${a}" class="rota" pathLength="1"/>
+            <path d="M${b} Q${c} ${a}" class="rastro" pathLength="1"/>
+            <circle cx="${b[0]}" cy="${b[1]}" r="16" class="pista"/><circle cx="${a[0]}" cy="${a[1]}" r="16" class="pista destino"/>
+          </svg>
+          ${arvores}
+          ${emPe(...m.xy(-26.4, -47.0), '⛵', { cls: 'barco3d', tam: 22 })}
+          ${emPe(b[0] - 20, b[1] + 4, '🏙️', { tam: 40 })}${emPe(a[0] + 18, a[1] + 6, '🏡', { tam: 36 })}
+          ${emPe(b[0] - 20, b[1] - 40, '💖', { cls: 'cora3d', alto: 10, tam: 18 })}${emPe(a[0] + 18, a[1] - 34, '💖', { cls: 'cora3d', alto: 10, tam: 18 })}
+          ${emPe(b[0] + 30, b[1] + 26, `<b>${esc(ela.nome)}</b>`, { cls: 'placa3d' })}${emPe(a[0], a[1] + 40, `<b>${esc(eu.nome)}</b>`, { cls: 'placa3d' })}
+          ${nuvens}
+          <span class="sombra3d">${AVIAO_TOPO}</span>
+          <span class="aviao3d">${AVIAO_TOPO}</span>
+        </div>
       </div>
       <p class="longe-km"><span class="km">0</span> km</p>
       <p class="longe-sub">em linha reta entre nós</p>
@@ -391,25 +420,44 @@ CAP[2] = {
   ligar: sec => {
     const { eu, ela } = C.longe;
     const alvo = distanciaKm([eu.lat, eu.lon], [ela.lat, ela.lon]);
-    const m = enquadra([[eu.lat, eu.lon], [ela.lat, ela.lon]], 340, 300, .45);
-    const a = m.xy(eu.lat, eu.lon), b = m.xy(ela.lat, ela.lon), c = [(a[0] + b[0]) / 2 - 80, (a[1] + b[1]) / 2 - 20];
-    const km = $('.km', sec), aviao = $('.aviao-mapa', sec), rastro = $('.rastro', sec), box = $('.longe', sec);
+    const { a, b, c } = geoLonge();
+    const box = $('.longe', sec), cena = $('.cena3d', sec), mesa = $('.mesa3d', sec);
+    const km = $('.km', sec), aviao = $('.aviao3d', sec), sombra = $('.sombra3d', sec), rastro = $('.rastro', sec);
     km.textContent = alvo.toLocaleString('pt-BR');
+    // posiciona o avião: (x, y) no mapa, z = altura, ang = direção, incl = inclinação nas curvas
+    const poe = (x, y, z, ang, incl = 0) => {
+      aviao.style.transform = `translate3d(${x}px, ${y}px, ${z}px) translate(-50%, -50%) rotateZ(${ang}deg) rotateX(${incl}deg) scale(${1 + z / 220})`;
+      sombra.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotateZ(${ang}deg) scale(${Math.max(.45, 1 - z / 200)})`;
+      sombra.style.opacity = Math.max(.12, .38 - z / 500);
+    };
+    const angIni = Math.atan2(c[1] - b[1], c[0] - b[0]) * 180 / Math.PI;
+    poe(b[0], b[1], 0, angIni);
     let voou = false;
-    $('.longe-mapa', sec).addEventListener('click', async () => {
+    cena.addEventListener('click', async () => {
       if (voou) return;
       voou = true;
       box.classList.add('voando');
       som.tocar('vuush');
-      const t0 = performance.now(), dur = reduz ? 1 : 3600;
+      const t0 = performance.now(), dur = reduz ? 1 : 6500;
+      let ultimoRastro = 0;
       await new Promise(fim => {
         const passo = t => {
           const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const [x, y] = pontoNaCurva(b, c, a, e), [x2, y2] = pontoNaCurva(b, c, a, Math.min(1, e + .01));
           const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
-          aviao.setAttribute('transform', `translate(${x},${y}) rotate(${ang})${x2 < x ? ' scale(1,-1)' : ''}`);
+          // decola, sobe, cruza e pousa; balança um pouco as asas no caminho
+          const z = 90 * Math.pow(Math.sin(Math.PI * Math.min(1, e * 1.08)), .6);
+          poe(x, y, z, ang, 14 * Math.sin(e * Math.PI * 3));
           rastro.style.strokeDashoffset = 1 - e;
           km.textContent = Math.round(alvo * (1 - e)).toLocaleString('pt-BR');
+          if (t - ultimoRastro > 70 && z > 8 && p < .96) {        // fumacinha que fica no ar
+            ultimoRastro = t;
+            const f = document.createElement('span');
+            f.className = 'fumaca3d';
+            f.style.transform = `translate3d(${x}px, ${y}px, ${z}px) translate(-50%, -50%)`;
+            mesa.append(f);
+            setTimeout(() => f.remove(), 1600);
+          }
           p < 1 ? requestAnimationFrame(passo) : fim();
         };
         requestAnimationFrame(passo);
@@ -417,12 +465,14 @@ CAP[2] = {
       km.textContent = '0';
       box.classList.add('chegou');
       som.tocar('acerto');
-      explosaoEm(aviao, { n: 20, raio: 120 });
+      explosaoEm(aviao, { n: 22, raio: 130 });
       reanimar($('.longe-km', sec), 'pulo');
       sequencia(sec, [...$$('.longe-txt', sec).map((p, i) => [900 + i * 900, () => p.classList.add('visivel')]),
         [900 + $$('.longe-txt', sec).length * 900, () => liberar(sec)]]);
     });
   },
+  // a câmera sai do mapa "de cima" e inclina para o 3D
+  entrar: sec => { const c = $('.cena3d', sec); c.classList.remove('em3d'); void c.offsetWidth; requestAnimationFrame(() => c.classList.add('em3d')); },
 };
 
 // ---------------- 3. tropeços: tocar nas nuvens e virar sol ----------------
@@ -531,7 +581,15 @@ CAP[4] = {
   },
 };
 
-// ---------------- 5. o primeiro encontro: o carrinho passa por cada parada ----------------
+// ---------------- 5. o primeiro encontro: maquete 3D com o carrinho passando por cada parada ----------------
+const MAQ = { w: 340, ini: [170, 60], passo: 240 };
+function geoParadas(n) {
+  const pts = Array.from({ length: n }, (_, i) => [i % 2 ? 232 : 108, 230 + i * MAQ.passo]);
+  const h = pts.length ? pts[pts.length - 1][1] + 170 : 300;
+  let d = `M${MAQ.ini}`, ant = MAQ.ini;
+  pts.forEach(p => { const my = (ant[1] + p[1]) / 2; d += ` C${ant[0]},${my} ${p[0]},${my} ${p[0]},${p[1]}`; ant = p; });
+  return { pts, h, d };
+}
 CAP[5] = {
   trava: true,
   html: () => {
@@ -543,45 +601,35 @@ CAP[5] = {
       ${(e.fotos || []).length ? `<div class="encontro-fotos">${e.fotos.map((f, i) => `<div class="pola ef${i % 2}"><span class="fita"></span>${foto(f)}</div>`).join('')}</div>` : ''}
     </div>`;
     if (!paradas.length) return `<div class="encontro">${topo}</div>`;
-    // paradas a até 15 km da primeira ganham um zoom (as praias de Penha ficam coladas)
-    const perto = paradas.map(p => distanciaKm([p.lat, p.lon], [paradas[0].lat, paradas[0].lon]) <= 15);
-    const temZoom = perto.filter(Boolean).length >= 2 && perto.some(x => !x);
-    const m = enquadra(paradas.map(p => [p.lat, p.lon]), 340, 250, temZoom ? .5 : .3);
-    const pts = paradas.map(p => m.xy(p.lat, p.lon));
-    const z = temZoom ? enquadra(paradas.filter((_, i) => perto[i]).map(p => [p.lat, p.lon]), 340, 340, .45) : null;
-    const zp = z ? paradas.map(p => z.xy(p.lat, p.lon)) : [];
-    const centroPerto = temZoom ? pts.filter((_, i) => perto[i]).reduce((s, p, _, l) => [s[0] + p[0] / l.length, s[1] + p[1] / l.length], [0, 0]) : null;
-    const pino = (xy, i, r = 13) => `<g class="parada-pino" data-i="${i}" transform="translate(${xy})">
-      <circle r="${r + 10}" fill="transparent"/><circle r="${r}" class="pino-bola"/>
-      <text font-size="${r * 1.2}" text-anchor="middle" dominant-baseline="central">${paradas[i].emoji || i + 1}</text>
-      <text class="pino-num" x="${r * .8}" y="${-r * .8}" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
-    const longeIdx = paradas.map((_, i) => i).filter(i => !temZoom || !perto[i]);
-    const linhaLonge = temZoom ? [centroPerto, ...longeIdx.map(i => pts[i])] : pts;
-    const zoom = temZoom ? `
-      <line x1="${centroPerto[0]}" y1="${centroPerto[1]}" x2="262" y2="118" class="zoom-linha"/>
-      <circle cx="${centroPerto[0]}" cy="${centroPerto[1]}" r="12" class="zoom-alvo"/>
-      <clipPath id="clip-zoom"><circle cx="262" cy="70" r="62"/></clipPath>
-      <g clip-path="url(#clip-zoom)"><svg x="200" y="8" width="124" height="124" viewBox="${z.viewBox}">
-        ${z.fundo}${ondas([z.xy(paradas[0].lat - .01, paradas[0].lon + .03)])}
-        <polyline points="${zp.filter((_, i) => perto[i]).join(' ')}" class="rota-paradas"/>
-        ${paradas.map((_, i) => perto[i] ? pino(zp[i], i, 26) : '').join('')}
-        <text class="carro-zoom" font-size="44" text-anchor="middle" dominant-baseline="central" transform="translate(${zp[0]})">🚗</text>
-      </svg></g>
-      <circle cx="262" cy="70" r="62" class="zoom-borda"/>
-      <text x="262" y="148" text-anchor="middle" class="zoom-nome">zoom em ${esc(paradas[0].legenda || '')}</text>` : '';
+    const { pts, h, d } = geoParadas(paradas.length);
+    const marAte = h - 260;   // o mar acompanha as primeiras paradas; a última é "voltando pra casa"
+    const enfeites = [];
+    for (let y = 40; y < marAte; y += 105) enfeites.push(emPe(282, y, '🌴', { tam: 30 }));
+    for (let y = 90; y < h - 20; y += 95) enfeites.push(emPe(28 + (y % 3) * 8, y, ['🌳', '🌲', '🏠', '🌳'][Math.floor(y / 95) % 4], { tam: 26 }));
+    pts.forEach(([x, y], i) => enfeites.push(emPe(x + (i % 2 ? -70 : 70), y - 60, ['🌷', '🌼', '🌺'][i % 3], { tam: 16 })));
+    for (let y = 120; y < marAte - 40; y += 230) enfeites.push(emPe(318, y, '⛵', { cls: 'barco3d', tam: 20 }));
     return `<div class="encontro">${topo}
       <h3 class="paradas-titulo">${esc(e.paradasTitulo || 'nossas paradas')}</h3>
-      <div class="mapa-cartao paradas-cartao sem-arraste">
-        <svg viewBox="${m.viewBox}" class="mapa paradas-mapa" aria-label="mapa das nossas paradas">
-          ${m.fundo}${ondas([[300, 200], [250, 230]])}
-          <polyline points="${linhaLonge.map(p => p.join(',')).join(' ')}" class="rota-paradas"/>
-          ${longeIdx.map(i => pino(pts[i], i)).join('')}
-          <text class="carro-longe" font-size="24" text-anchor="middle" dominant-baseline="central" transform="translate(${temZoom ? centroPerto : pts[0]})" ${temZoom ? 'opacity="0"' : ''}>🚗</text>
-          ${zoom}
-        </svg>
-        <span class="fita f1"></span>
+      <div class="palco3d sem-arraste">
+        <div class="tabuleiro3d" style="width:${MAQ.w}px;height:${h}px">
+          <svg width="${MAQ.w}" height="${h}" viewBox="0 0 ${MAQ.w} ${h}" aria-hidden="true">
+            <rect width="${MAQ.w}" height="${h}" fill="#cfe8b5"/>
+            <rect x="272" width="20" height="${marAte}" fill="#f6e2b3"/>
+            <rect x="290" width="50" height="${marAte}" fill="#8cc4e6"/>
+            <path d="M272 ${marAte} Q300 ${marAte + 30} 340 ${marAte + 10} V${marAte} Z" fill="#f6e2b3"/>
+            ${Array.from({ length: Math.floor(marAte / 60) }, (_, k) => `<path class="onda-mar" d="M300 ${30 + k * 60} q6 -5 12 0 t12 0" />`).join('')}
+            <path d="${d}" class="estrada3d-borda"/><path d="${d}" class="estrada3d"/><path d="${d}" class="estrada3d-faixa"/>
+            ${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="30" class="disco-parada"/>`).join('')}
+            <circle cx="${MAQ.ini[0]}" cy="${MAQ.ini[1]}" r="18" class="disco-inicio"/>
+          </svg>
+          ${enfeites.join('')}
+          ${emPe(MAQ.ini[0] + 44, MAQ.ini[1] + 6, '<b>início ♥</b>', { cls: 'placa3d' })}
+          ${paradas.map((p, i) => emPe(pts[i][0], pts[i][1] - 6, p.emoji || '📍', { cls: 'parada3d', tam: 46 }) +
+            emPe(pts[i][0] + (i % 2 ? -10 : 10), pts[i][1] + 52, `<b>${i + 1}. ${esc(p.nome)}</b>`, { cls: 'placa3d' })).join('')}
+          ${emPe(...MAQ.ini, '<span>🚗</span>', { cls: 'carro3d', tam: 34 })}
+        </div>
       </div>
-      <p class="dica">${esc(e.paradasDica || 'toque na próxima parada')}</p>
+      <button class="dirigir">🚗 <span></span></button>
       <ol class="paradas">${paradas.map((p, i) => `<li class="parada" data-i="${i}"><span class="parada-n">${i + 1}</span>
         <span class="parada-nome">${esc(p.nome)}</span></li>`).join('')}</ol>
       <div class="parada-pop" hidden><div class="pop-cartao"><div class="pola"><span class="fita"></span><img alt=""></div>
@@ -591,48 +639,75 @@ CAP[5] = {
   ligar: sec => {
     const paradas = C.encontro.paradas || [];
     if (!paradas.length) return;
-    const perto = paradas.map(p => distanciaKm([p.lat, p.lon], [paradas[0].lat, paradas[0].lon]) <= 15);
-    const temZoom = perto.filter(Boolean).length >= 2 && perto.some(x => !x);
-    let proxima = 0;
+    const { pts, h } = geoParadas(paradas.length);
+    const palco3 = $('.palco3d', sec), tab = $('.tabuleiro3d', sec), carro = $('.carro3d', sec), botao = $('.dirigir', sec);
+    const estrada = $('.estrada3d', sec), pop = $('.parada-pop', sec);
+    // comprimento da estrada até cada parada (o ponto do caminho mais perto dela)
+    const total = estrada.getTotalLength(), amostras = Array.from({ length: 401 }, (_, k) => {
+      const p = estrada.getPointAtLength(total * k / 400); return [total * k / 400, p.x, p.y];
+    });
+    const ate = pts.map(([x, y]) => amostras.reduce((m, s) => Math.hypot(s[1] - x, s[2] - y) < Math.hypot(m[1] - x, m[2] - y) ? s : m)[0]);
+    const camera = (x, y) => { tab.style.transform = `scale(var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz)) translate(${-x}px, ${-y}px)`; };
+    camera(...MAQ.ini);
+    let proxima = 0, andando = false, L = 0;
     const marca = () => {
-      $$('.parada-pino', sec).forEach(g => g.classList.toggle('proxima', +g.dataset.i === proxima));
       $$('.parada', sec).forEach(li => li.classList.toggle('feita', +li.dataset.i < proxima));
+      $$('.parada3d', sec).forEach((el, i) => el.classList.toggle('proxima', i === proxima));
+      if (proxima < paradas.length) $('span', botao).textContent = `próxima parada: ${paradas[proxima].nome}`;
+      botao.hidden = proxima >= paradas.length;
     };
-    const pop = $('.parada-pop', sec);
-    const visita = async i => {
-      if (i !== proxima || !pop.hidden) { if (i > proxima) reanimar($('.dica', sec), 'chacoalha'); return; }
-      const g = $(`.parada-pino[data-i="${i}"]`, sec), alvo = g.getAttribute('transform').match(/translate\(([^)]+)\)/)[1];
-      const noZoom = temZoom && perto[i];
-      const carro = $(noZoom ? '.carro-zoom' : '.carro-longe', sec);
-      if (!noZoom) carro.setAttribute('opacity', '1');
-      carro.style.transform = `translate(${alvo.split(',').map(v => v + 'px').join(',')})`;
+    const dirige = async () => {
+      if (andando || proxima >= paradas.length || !pop.hidden) return;
+      andando = true;
+      botao.disabled = true;
       som.tocar('vuush');
-      await espera(1100);
+      const de = L, para = ate[proxima], dur = reduz ? 1 : Math.min(3400, Math.max(1600, (para - de) * 7)), t0 = performance.now();
+      await new Promise(fim => {
+        const passo = t => {
+          const p = Math.min(1, (t - t0) / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          L = de + (para - de) * e;
+          const q = estrada.getPointAtLength(L), q2 = estrada.getPointAtLength(Math.min(total, L + 4));
+          carro.style.left = q.x + 'px'; carro.style.top = q.y + 'px';
+          if (Math.abs(q2.x - q.x) > .4) carro.classList.toggle('direita', q2.x > q.x);   // o emoji olha pra esquerda
+          camera(q.x, q.y);
+          p < 1 ? requestAnimationFrame(passo) : fim();
+        };
+        requestAnimationFrame(passo);
+      });
+      const i = proxima, p = paradas[i];
       som.tocar('pop');
-      explosaoEm(g, { n: 10, raio: 60 });
-      const p = paradas[i];
+      explosaoEm($$('.parada3d', sec)[i], { n: 14, raio: 80 });
       $('img', pop).src = p.foto || '';
       $('img', pop).onerror = function () { this.classList.add('quebrada'); };
       $('.pop-nome', pop).textContent = `${i + 1}. ${p.nome}`;
       $('.pop-leg', pop).textContent = p.legenda || '';
+      await espera(500);
       pop.hidden = false;
       reanimar(pop, 'abre');
       proxima++;
       marca();
+      andando = false;
+      botao.disabled = false;
     };
     pop.onclick = () => {
       pop.hidden = true;
-      if (proxima >= paradas.length) {
+      if (proxima >= paradas.length && !sec.dataset.livre) {
+        // a câmera se afasta e mostra o caminho inteiro
+        palco3.classList.add('visao');
+        camera(MAQ.w / 2, h / 2);
         som.tocar('acerto');
-        explosaoEm($('.paradas-cartao', sec), { n: 24, raio: 160 });
-        liberar(sec);
+        setTimeout(() => { explosaoEm(palco3, { n: 24, raio: 160 }); liberar(sec); }, 1200);
       }
     };
-    $$('.parada-pino', sec).forEach(g => g.addEventListener('click', () => visita(+g.dataset.i)));
-    $$('.parada', sec).forEach(li => li.addEventListener('click', () => visita(+li.dataset.i)));
+    botao.onclick = dirige;
+    palco3.addEventListener('click', dirige);
     marca();
   },
-  entrar: sec => reanimar($('.encontro', sec), 'anima'),
+  entrar: sec => {
+    reanimar($('.encontro', sec), 'anima');
+    const p = $('.palco3d', sec);
+    if (p && !p.classList.contains('visao')) { p.classList.remove('em3d'); void p.offsetWidth; requestAnimationFrame(() => p.classList.add('em3d')); }
+  },
 };
 
 // ---------------- 6. músicas: o disco voa até a vitrola ----------------
@@ -693,8 +768,11 @@ CAP[6] = {
   },
 };
 
-// ---------------- 7. meu coração ----------------
+// ---------------- 7. meu coração: diagrama + monitor cardíaco ----------------
 const CORES_FATIAS = ['#f3d9b1', '#ffd0e6', '#ff8cc6', '#ff4fa3'];
+const FORMA_CORACAO = 'M100 182C40 132 2 98 2 56 2 22 30 2 56 2c20 0 36 11 44 27C108 13 124 2 144 2c26 0 54 20 54 54 0 42-38 76-98 126z';
+// um batimento do eletrocardiograma a cada 100px
+const ECG = Array.from({ length: 7 }, (_, k) => { const x = k * 100; return `L${x + 40} 30 L${x + 46} 24 L${x + 52} 30 L${x + 58} 30 L${x + 62} 38 L${x + 68} 4 L${x + 74} 50 L${x + 79} 30 L${x + 100} 30`; }).join(' ');
 CAP[7] = {
   trava: true,
   html: () => {
@@ -705,16 +783,27 @@ CAP[7] = {
     const cor = i => i === c.fatias.length - 1 ? '#ff4fa3' : CORES_FATIAS[i % 3];
     const fatias = c.fatias.map((f, i) => {
       const varre = Math.min(359.9, 360 * (+f.peso || 1) / total), [x0, y0] = pt(ang), [x1, y1] = pt(ang + varre);
+      const meio = (ang + varre / 2) * Math.PI / 180;
       const d = `M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${varre > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z`;
       ang += varre;
-      return `<path class="fatia" data-i="${i}" d="${d}" fill="${cor(i)}"/>`;
+      // ao revelar, a fatia salta para fora na direção do meio dela
+      return `<path class="fatia" clip-path="url(#clip-coracao)" data-i="${i}" d="${d}" fill="${cor(i)}" style="--dx:${(Math.cos(meio) * 9).toFixed(1)}px;--dy:${(Math.sin(meio) * 9).toFixed(1)}px"/>`;
     }).join('');
-    return `<p class="coracao-sub">${esc(c.subtitulo)}</p>
-      <svg class="coracao" viewBox="0 0 200 190" role="img" aria-label="coração">
-        <clipPath id="clip-coracao"><path d="M100 182C40 132 2 98 2 56 2 22 30 2 56 2c20 0 36 11 44 27C108 13 124 2 144 2c26 0 54 20 54 54 0 42-38 76-98 126z"/></clipPath>
-        <g clip-path="url(#clip-coracao)">${fatias}</g>
-        <path class="coracao-borda" d="M100 182C40 132 2 98 2 56 2 22 30 2 56 2c20 0 36 11 44 27C108 13 124 2 144 2c26 0 54 20 54 54 0 42-38 76-98 126z"/>
-      </svg>
+    return `<div class="monitor">
+        <div class="monitor-tela"><svg viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><path class="ecg" d="M0 30 ${ECG}"/></svg></div>
+        <p class="bpm"><span class="bpm-cora">♥</span> <b>72</b> bpm</p>
+      </div>
+      <p class="coracao-sub">${esc(c.subtitulo)}</p>
+      <div class="coracao-box">
+        <svg class="coracao" viewBox="-12 -12 224 210" role="img" aria-label="coração">
+          <clipPath id="clip-coracao"><path d="${FORMA_CORACAO}"/></clipPath>
+          <g class="fatias">${fatias}</g>
+          <path class="coracao-cheio" d="${FORMA_CORACAO}"/>
+          <path class="coracao-borda" d="${FORMA_CORACAO}"/>
+          <text class="cem" x="100" y="96" text-anchor="middle">100%</text>
+          <text class="cem-voce" x="100" y="126" text-anchor="middle">VOCÊ</text>
+        </svg>
+      </div>
       <ul class="legenda">${c.fatias.map((f, i) => `
         <li data-i="${i}"><span class="bolinha" style="background:${cor(i)}"></span>
           <span class="leg-falso">${esc(f.falso)}</span> <span class="leg-real">${esc(f.real)}</span></li>`).join('')}</ul>
@@ -722,26 +811,47 @@ CAP[7] = {
       <p class="coracao-fim">${esc(c.fim || '')}</p>`;
   },
   ligar: sec => {
+    const n = C.coracao.fatias.length, bpmEl = $('.bpm b', sec), mon = $('.monitor', sec);
+    let bpm = 72, alvoBpm = 72;
+    const ritmo = v => {                     // a linha corre e o coraçãozinho pisca no ritmo
+      alvoBpm = v;
+      mon.style.setProperty('--batida', (60 / v).toFixed(3) + 's');
+      clearInterval(mon._conta);
+      mon._conta = setInterval(() => {
+        bpm += Math.sign(alvoBpm - bpm) * Math.max(1, Math.round(Math.abs(alvoBpm - bpm) / 8));
+        bpmEl.textContent = bpm;
+        if (bpm === alvoBpm) clearInterval(mon._conta);
+      }, 40);
+    };
+    ritmo(72);
     const revela = i => {
       const li = $(`.legenda li[data-i="${i}"]`, sec);
       if (li.classList.contains('revelado')) return;
       li.classList.add('revelado');
-      const fatia = $(`.fatia[data-i="${i}"]`, sec);
-      reanimar(fatia, 'pulo');
+      $(`.fatia[data-i="${i}"]`, sec).classList.add('saiu');
       som.tocar('pop');
-      explosaoEm(li, { n: 8, raio: 50 });
-      if ($$('.legenda li:not(.revelado)', sec).length === 0) {
-        setTimeout(() => {
-          sec.querySelector('.coracao').classList.add('batendo');
-          $('.coracao-fim', sec).classList.add('visivel');
+      reanimar(mon, 'pico');
+      explosaoEm($(`.fatia[data-i="${i}"]`, sec), { n: 10, raio: 60 });
+      const feitas = $$('.legenda li.revelado', sec).length;
+      ritmo(72 + Math.round(feitas / n * 50));
+      if (feitas === n) {
+        setTimeout(async () => {
+          // as fatias falsas somem e o coração inteiro vira "você"
+          $('.coracao-box', sec).classList.add('tudo-voce');
           som.tocar('acerto');
-          chuva({ n: 30, itens: ['♥', '💗', '💖'] });
+          ritmo(180);
+          reanimar(mon, 'pico');
+          await espera(1300);
+          $('.coracao-fim', sec).classList.add('visivel');
+          chuva({ n: 40, itens: ['♥', '💗', '💖', '💓'] });
+          explosaoEm($('.coracao', sec), { n: 26, raio: 170 });
           liberar(sec);
-        }, 700);
+        }, 900);
       }
     };
     $$('.fatia, .legenda li', sec).forEach(el => el.addEventListener('click', () => revela(el.dataset.i)));
   },
+  sair: sec => clearInterval($('.monitor', sec)._conta),
 };
 
 // ---------------- 8. A–Z em post-its ----------------
@@ -888,8 +998,10 @@ CAP[9] = {
 CAP[10] = {
   trava: true,
   html: () => `<div class="quebra">
-      <div class="pecas-moldura"><div class="pecas"></div><span class="brilho-foto"></span></div>
+      <div class="pecas-moldura"><div class="pecas"></div><span class="brilho-foto"></span>
+        <span class="espiada" style="background-image:url(&quot;${esc(C.quebra.foto)}&quot;)"></span></div>
       <p class="dica">${esc(C.quebra.dica)}</p>
+      <button class="espiar sem-arraste">👀 segure pra espiar a foto</button>
       <p class="quebra-frase">${esc(C.quebra.frase)}</p>
     </div>`,
   ligar: sec => {
@@ -897,7 +1009,7 @@ CAP[10] = {
     let ordemP = embaralhar(9), sel = null, trocadas = [];
     const desenha = () => {
       grade.innerHTML = ordemP.map((p, pos_) =>
-        `<button class="peca${sel === pos_ ? ' sel' : ''}${trocadas.includes(pos_) ? ' troca' : ''}" data-pos="${pos_}" aria-label="peça"
+        `<button class="peca${sel === pos_ ? ' sel' : ''}${trocadas.includes(pos_) ? ' troca' : ''}${p === pos_ ? ' certa' : ''}" data-pos="${pos_}" aria-label="peça"
            style="background-image:url(&quot;${esc(C.quebra.foto)}&quot;);background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%"></button>`).join('');
     };
     grade.addEventListener('click', e => {
@@ -917,6 +1029,11 @@ CAP[10] = {
         setTimeout(() => { explosaoEm(grade, { n: 28, raio: 180, itens: ['✨', '✦', '💖'] }); liberar(sec); }, 700);
       }
     });
+    // segurar o botão mostra a foto inteira por cima das peças
+    const espiar = $('.espiar', sec), mostra = v => box.classList.toggle('espiando', v);
+    espiar.addEventListener('pointerdown', e => { captura(espiar, e); mostra(true); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => espiar.addEventListener(t, () => mostra(false)));
+    espiar.addEventListener('contextmenu', e => e.preventDefault());
     desenha();
   },
 };
@@ -1062,7 +1179,7 @@ async function viradaFinal() {
 }
 
 // ---------------- diagnóstico: abra o site com #debug ----------------
-const VERSAO = '6';
+const VERSAO = '7';
 if (location.hash.includes('debug')) {
   const caixa = document.createElement('pre');
   caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:10px;' +
