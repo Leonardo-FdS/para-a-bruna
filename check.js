@@ -1,4 +1,5 @@
 // Verificação da lógica. Rode `node check.js` ou abra check.html.
+(() => {
 const L = typeof require !== 'undefined' ? require('./logica.js') : window;
 const { calendario, vencedor, jogadaBurra, embaralhar, completo } = L;
 let ok = 0, falhas = [];
@@ -31,3 +32,4 @@ const res = falhas.length ? `FALHOU ${falhas.length}: ${[...new Set(falhas)].joi
 if (typeof document !== 'undefined') document.body.textContent = res;
 console.log(res);
 if (falhas.length && typeof process !== 'undefined') process.exit(1);
+})();

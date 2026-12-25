@@ -66,7 +66,7 @@ img.quebrada { visibility: hidden; }
 .coracoes.branco { background-color: #fafafa; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; animation-delay: 0s !important; transition-delay: 0s !important; }
 }
 
 .r { color: var(--vermelho); }
@@ -296,3 +296,40 @@ img.quebrada { visibility: hidden; }
 .linha { font-size: 23px; line-height: 1.32; margin-bottom: 12px; clip-path: inset(0 100% 0 0); transition: clip-path 1.6s ease-out; }
 .linha.escrita { clip-path: inset(0 0 0 0); }
 .assinatura { text-align: right; font-family: var(--titulo); font-size: 26px; margin-top: 20px; }
+
+/* ---------- 13. plot twist ---------- */
+.twist { min-height: 70%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 40px; }
+.pergunta { font-family: var(--titulo); font-size: 40px; line-height: 1.15; animation: aparece 2s .4s both; }
+.twist-botao {
+  font-family: var(--titulo); font-size: 26px; padding: 12px 26px; border-radius: 40px;
+  border: 2px solid var(--amarelo); color: var(--amarelo); animation: aparece 1s 2.2s both;
+}
+body.final #setas, body.final #topo { visibility: hidden; }
+
+#fogos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+
+.capa { position: relative; }
+.capa-titulo { position: relative; transition: opacity .8s 1.6s, transform .8s 1.6s; }
+.capa-titulo::after {
+  content: ''; position: absolute; left: 4%; right: 4%; top: 52%; height: 5px; background: var(--vermelho);
+  border-radius: 3px; transform: scaleX(0) rotate(-4deg); transform-origin: left; transition: transform .7s .4s;
+}
+.capa.virada .capa-titulo::after { transform: scaleX(1) rotate(-4deg); }
+.capa.virada .capa-titulo { opacity: 0; transform: translateY(-20px); }
+.capa.virada .capa-abrir { visibility: hidden; }
+.capa.virada .capa-fotos .perolas { transform: translateY(120vh) rotate(40deg); opacity: 0; transition: transform 1.6s cubic-bezier(.5,0,.9,.6), opacity 1.6s; }
+.capa.virada .cf1 { transition-delay: .15s; } .capa.virada .cf2 { transition-delay: .3s; }
+.capa-final {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; pointer-events: none;
+}
+.capa-final > * { opacity: 0; transform: translateY(16px); transition: opacity 1s, transform 1s; }
+.n1 { font-family: var(--titulo); font-size: 50px; line-height: 1; }
+.n2 { font-family: var(--titulo); font-size: 120px; line-height: 1; color: var(--amarelo); text-shadow: 0 0 30px rgba(242,201,76,.35); }
+.feliz { font-family: var(--titulo); font-size: 40px; margin-top: 18px; }
+.mensagem { font-size: 25px; line-height: 1.25; margin-top: 14px; max-width: 320px; }
+.capa.virada .capa-final > * { opacity: 1; transform: none; }
+.capa.virada .n1 { transition-delay: 2.2s; }
+.capa.virada .n2 { transition-delay: 2.7s; }
+.capa.virada .feliz { transition-delay: 4s; }
+.capa.virada .mensagem { transition-delay: 5s; }

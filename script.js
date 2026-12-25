@@ -118,6 +118,11 @@ CAP[0] = {
       <div class="capa-fotos">${C.capa.fotos.map((f, i) => `<div class="perolas cf${i}">${foto(f)}</div>`).join('')}</div>
       <h1 class="capa-titulo"><span class="t1">${esc(t1)}:</span><span class="t2">${esc(t2.trim())} <span class="r">♥</span></span></h1>
       <button class="capa-abrir">${esc(C.capa.convite)} ↓</button>
+      <div class="capa-final" aria-live="polite">
+        ${(() => { const [a, b = ''] = C.final.titulo2027.split('—'); return `<p class="n1">${esc(a.trim())}</p><p class="n2">${esc(b.trim())}</p>`; })()}
+        <p class="feliz">${esc(C.final.feliz)}</p>
+        <p class="mensagem">${esc(C.final.mensagem)}</p>
+      </div>
     </div>`;
   },
   ligar: sec => { $('.capa-abrir', sec).onclick = () => irPara(1); },
@@ -415,6 +420,72 @@ CAP[12] = {
     };
   },
 };
+
+// ---------------- 13. plot twist ----------------
+CAP[13] = {
+  html: () => `<div class="twist">
+      <p class="pergunta">${esc(C.final.pergunta)}</p>
+      <button class="twist-botao">${esc(C.final.botao)} →</button>
+    </div>`,
+  ligar: sec => { $('.twist-botao', sec).onclick = viradaFinal; },
+};
+
+async function viradaFinal() {
+  if (document.body.classList.contains('final')) return;
+  document.body.classList.add('final');            // esconde setas e indicador
+  if (reduz) await irPara(0);
+  else for (let i = atual - 1; i >= 0; i--) await irPara(i, { rapido: true });  // rebobina o livro
+  const capa = $('.capa', paginas[0]);
+  await espera(reduz ? 0 : 400);
+  capa.classList.add('virada');                    // risca o título, derruba as fotos
+  await espera(reduz ? 0 : 2600);
+  fogos();
+  await espera(8000);
+  document.body.classList.remove('final');         // devolve as setas para reler
+}
+
+// Fogos em canvas: ~8s intensos, depois uma explosão a cada 2s.
+function fogos() {
+  const cv = $('#fogos'), ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
+  const cores = ['#e0262b', '#f2c94c', '#ff4fa3', '#f6e7b0', '#ffffff', '#ff8cc6'];
+  const ajusta = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  ajusta(); addEventListener('resize', ajusta);
+  cv.hidden = false;
+  const parts = [];
+  const explode = () => {
+    const x = innerWidth * (.15 + Math.random() * .7), y = innerHeight * (.12 + Math.random() * .4);
+    const cor = cores[Math.floor(Math.random() * cores.length)], n = 60 + Math.random() * 40;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * 2 * i / n, v = 1.5 + Math.random() * 3.2;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor });
+    }
+  };
+  if (reduz) {  // sem movimento: desenha algumas explosões paradas
+    for (let k = 0; k < 5; k++) explode();
+    parts.forEach(p => { ctx.fillStyle = p.cor; ctx.fillRect(p.x + p.vx * 22, p.y + p.vy * 22, 2.5, 2.5); });
+    return;
+  }
+  const t0 = performance.now();
+  let ultima = 0;
+  const quadro = t => {
+    const decorrido = t - t0;
+    if (t - ultima > (decorrido < 8000 ? 380 : 2000)) { explode(); ultima = t; }
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.fillRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .985; p.vy *= .985; p.vida -= .012;
+      if (p.vida <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.vida; ctx.fillStyle = p.cor;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(quadro);
+  };
+  requestAnimationFrame(quadro);
+}
 
 // ---------------- início ----------------
 montar();
