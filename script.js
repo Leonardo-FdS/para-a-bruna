@@ -566,6 +566,33 @@ function fogos() {
   requestAnimationFrame(quadro);
 }
 
+// ---------------- diagnóstico: abra o site com #debug ----------------
+const VERSAO = '4';
+if (location.hash.includes('debug')) {
+  const caixa = document.createElement('pre');
+  caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:55vh;overflow:auto;margin:0;padding:10px;' +
+    'background:rgba(0,0,0,.88);color:#7f7;font:12px/1.35 monospace;white-space:pre-wrap;pointer-events:none';
+  const log = m => { caixa.textContent += m + '\n'; };
+  addEventListener('error', e => log('ERRO: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  addEventListener('unhandledrejection', e => log('ERRO promise: ' + (e.reason && e.reason.message || e.reason)));
+  document.body.append(caixa);
+  log('versão do site: ' + VERSAO);
+  log(navigator.userAgent);
+  log('tela: ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio);
+  log('aspect-ratio: ' + CSS.supports('aspect-ratio: 1') + ' | 100dvh: ' + CSS.supports('height: 100dvh') +
+      ' | animate.finished: ' + !!(document.body.animate && 'finished' in document.body.animate([], 1)) +
+      ' | reduz movimento: ' + reduz);
+  const livroEl = $('#livro');
+  ['touchstart', 'touchend', 'touchcancel', 'pointercancel', 'click'].forEach(t =>
+    livroEl.addEventListener(t, e => log(t + (e.changedTouches ? ' x=' + Math.round(e.changedTouches[0].clientX) : '') + ' alvo=' + (e.target.className || e.target.tagName)), { passive: true }));
+  window.addEventListener('pagina', e => setTimeout(() => {
+    const sec = paginas[e.detail.para], r = sec.getBoundingClientRect();
+    const f = $('.a-nos .perolas', sec);
+    log('página ' + e.detail.para + ' | ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' vis=' + getComputedStyle(sec).visibility +
+        (f ? ' | foto cap1: ' + Math.round(f.getBoundingClientRect().width) + 'x' + Math.round(f.getBoundingClientRect().height) + ' op=' + getComputedStyle(f.parentNode).opacity : ''));
+  }, 3000));
+}
+
 // ---------------- início ----------------
 montar();
 ligarNavegacao();
