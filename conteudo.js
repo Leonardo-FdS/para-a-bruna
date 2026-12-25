@@ -6,6 +6,14 @@
 window.CONTEUDO = {
   titulo: 'Capítulo 1: Nós',
 
+  // Abertura: envelope → avião com faixa → coração → livro
+  abertura: {
+    para: 'Bruna',
+    convite: 'toque para abrir',
+    faixa1: 'uma história pra você ♥',
+    faixa2: 'escrita por mim, pra nós',
+  },
+
   capa: {
     fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg', 'fotos/exemplo-3.svg'],
     convite: 'toque para abrir',
@@ -29,6 +37,8 @@ window.CONTEUDO = {
     // lat/lon de cada cidade (Google Maps: clique com o botão direito no lugar → copie os números)
     eu: { nome: 'Timbó/SC', lat: -26.8233, lon: -49.2717 },
     ela: { nome: 'São Paulo/SP', lat: -23.5290, lon: -46.5420 },
+    dica: 'toque no avião ✈️',
+    chegou: 'e um dia, ela pegou um avião…',
     texto: [
       'A gente se conheceu em [onde/como].',
       'A primeira mensagem foi: "[escreva aqui]".',
@@ -38,6 +48,7 @@ window.CONTEUDO = {
 
   tropecos: {
     intro: 'Nem sempre foi fácil…',
+    dica: 'toque nas nuvens pra espantar a chuva',
     lista: [
       { antes: 'a distância', depois: 'só um número' },
       { antes: 'a saudade', depois: 'virou combustível' },
@@ -50,6 +61,8 @@ window.CONTEUDO = {
   dia19: {
     ano: 2026, mes: 12, dia: 19,
     frase: 'O dia em que a distância virou zero.',
+    dica: 'toque pra arrancar as folhas',
+    pressa: 'e os dias foram voando…',
   },
 
   encontro: {
@@ -57,18 +70,20 @@ window.CONTEUDO = {
     mapa: 'fotos/exemplo-mapa.svg',
     lugar: '[Nome do lugar]',
     fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg'],
-    // As paradas aparecem num mapa, na ordem, com foto e legenda (foto e legenda são opcionais)
+    // As paradas aparecem num mapa, na ordem; ao tocar, abre a foto. emoji = desenho do pino
     paradasTitulo: 'nossas paradas',
+    paradasDica: 'toque na próxima parada',
     paradas: [
       // coordenadas aproximadas — ajuste se quiser (Google Maps: botão direito no lugar)
-      { nome: 'Praia da Bacia da Vovó', lat: -26.7790, lon: -48.6010, foto: 'fotos/exemplo-1.svg', legenda: 'Penha/SC' },
-      { nome: 'Praia Vermelha', lat: -26.7835, lon: -48.5950, foto: 'fotos/exemplo-2.svg', legenda: 'Penha/SC' },
-      { nome: 'Beto Carrero World', lat: -26.8007, lon: -48.6166, foto: 'fotos/exemplo-3.svg', legenda: 'Penha/SC' },
-      { nome: 'Timbó', lat: -26.8233, lon: -49.2717, foto: 'fotos/exemplo-1.svg', legenda: 'casa' },
+      { nome: 'Praia da Bacia da Vovó', lat: -26.7790, lon: -48.6010, foto: 'fotos/exemplo-1.svg', emoji: '🏖️', legenda: 'Penha/SC' },
+      { nome: 'Praia Vermelha', lat: -26.7835, lon: -48.5950, foto: 'fotos/exemplo-2.svg', emoji: '🌊', legenda: 'Penha/SC' },
+      { nome: 'Beto Carrero World', lat: -26.8007, lon: -48.6166, foto: 'fotos/exemplo-3.svg', emoji: '🎢', legenda: 'Penha/SC' },
+      { nome: 'Timbó', lat: -26.8233, lon: -49.2717, foto: 'fotos/exemplo-1.svg', emoji: '🏡', legenda: 'casa' },
     ],
   },
 
   musicas: {
+    dica: 'toque num disco pra colocar na vitrola',
     playlist: 'https://open.spotify.com/',
     // spotifyId: o código depois de /track/ no link da música
     faixas: [
@@ -84,6 +99,7 @@ window.CONTEUDO = {
   coracao: {
     subtitulo: '(um diagrama)',
     dica: 'toque nas partes',
+    fim: '100% seu ♥',
     // peso = tamanho da fatia (os pesos são somados)
     fatias: [
       { falso: 'comida', real: 'seu sorriso', peso: 1 },
@@ -93,6 +109,7 @@ window.CONTEUDO = {
     ],
   },
 
+  azDica: 'toque nos post-its',
   az: [
     ['A', 'abraço'], ['B', 'beijo'], ['C', 'carinho'], ['D', 'dedicação'], ['E', 'esse sorriso'],
     ['F', 'futuro'], ['G', 'gargalhadas'], ['H', 'honestidade'], ['I', 'intimidade'], ['J', 'jeitinho'],
@@ -107,6 +124,8 @@ window.CONTEUDO = {
     dica: 'você é ♥, começa jogando',
     empate: 'quase! de novo…',
     denovo: 'jogar de novo',
+    raspe: 'raspe aqui ♥',
+    premio: 'vale: um beijo demorado, sem prazo de validade',
   },
 
   quebra: {
@@ -115,6 +134,10 @@ window.CONTEUDO = {
     frase: 'você me completa ♥',
   },
 
+  universoTexto: {
+    dica: 'puxe a alavanca',
+    fim: 'em todos os universos, eu te escolheria ♥',
+  },
   universo: [
     { img: 'fotos/exemplo-1.svg', legenda: 'casal 1' },
     { img: 'fotos/exemplo-2.svg', legenda: 'casal 2' },
@@ -123,7 +146,7 @@ window.CONTEUDO = {
   ],
 
   carta: {
-    dica: 'toque para abrir',
+    dica: 'segure o selo para abrir',
     paragrafos: [
       'Bruna,',
       'Esse é um texto de exemplo. Aqui entra a sua carta, parágrafo por parágrafo.',
@@ -138,5 +161,85 @@ window.CONTEUDO = {
     titulo2027: 'Capítulo 1 — 2027',
     feliz: 'Feliz Ano Novo ♥',
     mensagem: 'Agora sim, a nossa história começa. Feliz 2027, meu amor.',
+    continuar: 'continuar a história →',
+  },
+
+  // ==========================================================
+  //  VOLUME 2: o futuro (aparece depois do plot twist)
+  //  ano = o ano que a "máquina do tempo" mostra ao entrar
+  // ==========================================================
+  futuro: {
+    volume: 'Volume 2 — o que ainda vamos escrever',
+
+    km: {
+      ano: 2027, titulo: 'Cada vez menos km',
+      cidades: ['São Paulo', 'Timbó'],
+      botao: 'comprar passagem',
+      viagens: ['carnaval juntos', 'seu aniversário', 'férias de julho', 'meu aniversário', 'o feriadão', 'o Natal'],
+      fim: 'até que um dia… a passagem foi só de ida.',
+    },
+
+    ape: {
+      ano: 2028, titulo: 'Nosso apê em Timbó',
+      dica: 'toque nos móveis pra montar nossa casa',
+      fim: 'nosso cantinho ♥',
+    },
+
+    pedido: {
+      ano: 2029, titulo: 'O pedido',
+      dica: 'toque na caixinha',
+      pergunta: 'quer casar comigo?',
+      sim: 'SIM!', nao: 'não',
+      fugas: ['nem tenta 😜', 'ops!', 'essa opção não existe', 'tenta o outro botão', 'quase!'],
+      disseSim: 'ela disse sim!!',
+    },
+
+    casamento: {
+      ano: 2030, titulo: 'O casamento',
+      dica: 'toque no sino da igreja',
+      beijo: 'pode beijar a noiva 💋',
+      convite: 'save the date',
+      data: '__ . __ . 2030',
+      nomes: 'Léo & Bruna',
+    },
+
+    luaDeMel: {
+      ano: 2030, titulo: 'Lua de mel na Grécia',
+      dica: 'carimbe o passaporte',
+      dica2: 'toque no cartão-postal pra virar',
+      destino: 'Santorini · Grécia',
+      postal: ['Amor,', 'o mar daqui é azul igual eu imaginava, e o pôr do sol é lindo, mas nada ganha de você olhando pra ele.'],
+      assinatura: 'L. & B.',
+    },
+
+    pet: {
+      ano: 2031, titulo: 'Nosso shih-tzu',
+      dica: 'faça carinho nele (passe o dedo)',
+      pergunta: 'como ele vai se chamar?',
+      padrao: 'Bolinha',
+    },
+
+    filhos: {
+      ano: 2034, titulo: 'Nossos filhos',
+      regra: 'escolha os nomes (menos os proibidos)',
+      menino: 'o menino', menina: 'a menina',
+      // Escreva aqui os nomes proibidos (não importa maiúscula nem acento)
+      proibidos: ['[nome proibido 1]', '[nome proibido 2]', '[nome proibido 3]'],
+      reacoes: ['PROIBIDO 🚫', 'nem pensar 😤', 'esse não, né?', 'veto total ❌', 'tenta outro 🙃'],
+      familia: 'a nossa família',
+    },
+
+    velhinhos: {
+      ano: 2077, titulo: 'Velhinhos',
+      dica: 'toque nas cadeiras',
+      texto: 'e mesmo depois de tudo… eu ainda te escolho, todo dia.',
+    },
+
+    fim: {
+      titulo: 'continua…',
+      texto: 'pra sempre. Feliz 2027, meu amor.',
+      assinatura: 'com amor, Léo',
+      botao: 'ler tudo de novo',
+    },
   },
 };

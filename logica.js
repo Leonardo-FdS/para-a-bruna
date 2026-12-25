@@ -44,4 +44,17 @@ function distanciaKm([la1, lo1], [la2, lo2]) {
   return Math.round(6371 * 2 * Math.asin(Math.sqrt(a)));
 }
 
-if (typeof module !== 'undefined') module.exports = { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm };
+// Nome da brincadeira dos filhos: compara sem acento, sem maiúsculas e sem espaços nas pontas.
+const normaliza = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+function nomeProibido(nome, lista) {
+  const n = normaliza(nome);
+  return !!n && lista.some(p => normaliza(p) === n);
+}
+
+// Ponto da curva de Bézier quadrática a → c (controle) → b, em t ∈ [0, 1].
+function pontoNaCurva(a, c, b, t) {
+  const u = 1 - t;
+  return [0, 1].map(k => +(u * u * a[k] + 2 * u * t * c[k] + t * t * b[k]).toFixed(2));
+}
+
+if (typeof module !== 'undefined') module.exports = { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm, nomeProibido, pontoNaCurva };

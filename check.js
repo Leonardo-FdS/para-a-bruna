@@ -1,7 +1,7 @@
 // Verificação da lógica. Rode `node check.js` ou abra check.html.
 (() => {
 const L = typeof require !== 'undefined' ? require('./logica.js') : window;
-const { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm } = L;
+const { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm, nomeProibido, pontoNaCurva } = L;
 let ok = 0, falhas = [];
 const assert = (c, msg) => c ? ok++ : falhas.push(msg || new Error().stack.split('\n')[2]);
 
@@ -32,6 +32,17 @@ assert(completo([0,1,2,3,4,5,6,7,8]) && !completo([1,0,2,3,4,5,6,7,8]), 'complet
 const d = distanciaKm([-26.8233, -49.2717], [-23.5290, -46.5420]);
 assert(d > 440 && d < 470, 'distância Timbó–Penha ~455 km, deu ' + d);
 assert(distanciaKm([-23.5, -46.5], [-23.5, -46.5]) === 0, 'mesmo ponto = 0');
+
+// nomes proibidos: ignora maiúsculas, acentos e espaços; vazio nunca é proibido
+const lista = ['Kléber', 'Ana Júlia'];
+assert(nomeProibido('kleber', lista) && nomeProibido('  KLÉBER ', lista) && nomeProibido('ana julia', lista), 'proibido sem acento/caixa');
+assert(!nomeProibido('Klebinho', lista) && !nomeProibido('Ana', lista), 'nome parecido passa');
+assert(!nomeProibido('', lista) && !nomeProibido('x', []), 'vazio / lista vazia');
+
+// ponto na curva de Bézier quadrática
+const pc = pontoNaCurva([0, 0], [50, 100], [100, 0], .5);
+assert(pc[0] === 50 && pc[1] === 50, 'meio da curva ' + pc);
+assert(pontoNaCurva([0, 0], [50, 100], [100, 0], 0).join() === '0,0', 'início da curva');
 
 const res = falhas.length ? `FALHOU ${falhas.length}: ${[...new Set(falhas)].join(' | ')}` : `OK ${ok}/${ok}`;
 if (typeof document !== 'undefined') document.body.textContent = res;

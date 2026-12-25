@@ -3,22 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#161616">
+<meta name="theme-color" content="#fbf3e4">
 <title>Capítulo 1: Nós ♥</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
+<body data-tema="dia">
 <main id="livro"></main>
+<div id="ceu" aria-hidden="true"></div>
 <nav id="setas">
   <button id="ant" aria-label="página anterior">‹</button>
   <button id="prox" aria-label="próxima página">›</button>
 </nav>
+<button id="som" aria-label="ligar ou desligar o som">🔊</button>
+<div id="tempo" hidden aria-hidden="true"><span class="tempo-relogio">⏳</span><span class="tempo-ano">2026</span><small>máquina do tempo</small></div>
 <canvas id="fogos" hidden></canvas>
-<script src="conteudo.js?v=5"></script>
-<script src="logica.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<div id="palco" aria-hidden="true"></div>
+<script src="conteudo.js?v=6"></script>
+<script src="logica.js?v=6"></script>
+<script src="efeitos.js?v=6"></script>
+<script src="script.js?v=6"></script>
+<script src="futuro.js?v=6"></script>
+<script>iniciar();</script>
 </body>
 </html>
