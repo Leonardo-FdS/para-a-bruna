@@ -15,7 +15,7 @@ window.CONTEUDO = {
   },
 
   capa: {
-    fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg', 'fotos/exemplo-3.svg'],
+    fotos: ['fotos/carro.jpg', 'fotos/praia-melhor.jpg', 'fotos/beto-biquinho.jpg'],
     convite: 'toque para abrir',
   },
 
@@ -28,9 +28,10 @@ window.CONTEUDO = {
   ],
 
   antes: {
-    eu: 'fotos/exemplo-1.svg', euLegenda: 'mini Léo ♡',
-    voce: 'fotos/exemplo-2.svg', voceLegenda: 'mini Bruna ♡',
-    nos: 'fotos/exemplo-3.svg', nosLegenda: 'nós ♡',
+    // sem foto de criança ainda: eu/voce usam a mesma foto, recortada em cada um (troque quando tiver)
+    eu: 'fotos/praia-melhor.jpg', euLegenda: 'Léo ♡', euFoco: '25% 28%',
+    voce: 'fotos/praia-melhor.jpg', voceLegenda: 'Bruna ♡', voceFoco: '53% 60%',
+    nos: 'fotos/praia-melhor.jpg', nosLegenda: 'nós ♡',
   },
 
   longe: {
@@ -69,16 +70,16 @@ window.CONTEUDO = {
     etiqueta: 'me leva de volta pra esse dia',
     mapa: 'fotos/exemplo-mapa.svg',
     lugar: '[Nome do lugar]',
-    fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg'],
+    fotos: ['fotos/carro.jpg', 'fotos/praia-melhor.jpg'],
     // As paradas aparecem num mapa, na ordem; ao tocar, abre a foto. emoji = desenho do pino
     paradasTitulo: 'nossas paradas',
     paradasDica: 'toque na próxima parada',
     paradas: [
       // coordenadas aproximadas — ajuste se quiser (Google Maps: botão direito no lugar)
-      { nome: 'Praia da Bacia da Vovó', lat: -26.7790, lon: -48.6010, foto: 'fotos/exemplo-1.svg', emoji: '🏖️', legenda: 'Penha/SC' },
-      { nome: 'Praia Vermelha', lat: -26.7835, lon: -48.5950, foto: 'fotos/exemplo-2.svg', emoji: '🌊', legenda: 'Penha/SC' },
-      { nome: 'Beto Carrero World', lat: -26.8007, lon: -48.6166, foto: 'fotos/exemplo-3.svg', emoji: '🎢', legenda: 'Penha/SC' },
-      { nome: 'Timbó', lat: -26.8233, lon: -49.2717, foto: 'fotos/exemplo-1.svg', emoji: '🏡', legenda: 'casa' },
+      { nome: 'Praia da Bacia da Vovó', lat: -26.7790, lon: -48.6010, foto: 'fotos/video-praia-bacia-da-vovo.mp4', emoji: '🏖️', legenda: 'Penha/SC' },
+      { nome: 'Praia Vermelha', lat: -26.7835, lon: -48.5950, foto: 'fotos/video-praia-vermelha.mp4', emoji: '🌊', legenda: 'Penha/SC' },
+      { nome: 'Beto Carrero World', lat: -26.8007, lon: -48.6166, foto: 'fotos/beto-de-boa.jpg', fotos: ['fotos/beto-de-boa.jpg', 'fotos/beto-fire-whip.jpg', 'fotos/beto-biquinho.jpg', 'fotos/beto-lingua.jpg'], emoji: '🎢', legenda: 'Penha/SC' },
+      { nome: 'Timbó', lat: -26.8233, lon: -49.2717, foto: 'fotos/deitados.jpg', emoji: '🏡', legenda: 'casa' },
     ],
   },
 
@@ -129,7 +130,7 @@ window.CONTEUDO = {
   },
 
   quebra: {
-    foto: 'fotos/exemplo-quebra.svg',
+    foto: 'fotos/praia-melhor.jpg',
     dica: 'toque em duas peças para trocar',
     frase: 'você me completa ♥',
   },
@@ -139,10 +140,10 @@ window.CONTEUDO = {
     fim: 'em todos os universos, eu te escolheria ♥',
   },
   universo: [
-    { img: 'fotos/exemplo-1.svg', legenda: 'casal 1' },
-    { img: 'fotos/exemplo-2.svg', legenda: 'casal 2' },
-    { img: 'fotos/exemplo-3.svg', legenda: 'casal 3' },
-    { img: 'fotos/exemplo-1.svg', legenda: 'casal 4' },
+    { img: 'fotos/beto-fire-whip.jpg', legenda: 'no universo da adrenalina' },
+    { img: 'fotos/beto-lingua.jpg', legenda: 'no universo dos palhaços' },
+    { img: 'fotos/carro.jpg', legenda: 'no universo do biquinho' },
+    { img: 'fotos/beto-de-boa.jpg', legenda: 'no universo de mãos dadas' },
   ],
 
   carta: {
@@ -181,13 +182,13 @@ window.CONTEUDO = {
 
     ape: {
       ano: 2028, titulo: 'Nosso apê em Timbó',
-      dica: 'toque nos móveis pra montar nossa casa',
+      dica: 'segure a chave pra abrir a porta',
       fim: 'nosso cantinho ♥',
     },
 
     pedido: {
       ano: 2029, titulo: 'O pedido',
-      dica: 'toque na caixinha',
+      dica: 'toque na caixinha de veludo',
       pergunta: 'quer casar comigo?',
       sim: 'SIM!', nao: 'não',
       fugas: ['nem tenta 😜', 'ops!', 'essa opção não existe', 'tenta o outro botão', 'quase!'],
@@ -231,7 +232,7 @@ window.CONTEUDO = {
 
     velhinhos: {
       ano: 2077, titulo: 'Velhinhos',
-      dica: 'toque nas cadeiras',
+      dica: 'segure pra envelhecer comigo',
       texto: 'e mesmo depois de tudo… eu ainda te escolho, todo dia.',
     },
 

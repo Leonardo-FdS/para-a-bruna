@@ -3,3 +3,5 @@ WhatsApp Image*.jpeg
 # arquivos de planejamento
 .superpowers/
 docs/
+# originais em alta das fotos (o site usa as versões reduzidas em fotos/*.jpg)
+fotos/*.jpeg

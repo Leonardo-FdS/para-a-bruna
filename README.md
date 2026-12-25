@@ -8,6 +8,8 @@ Um livro animado. Começa com um envelope e um avião, passa por 13 capítulos (
 - **Volume 2:** fica na parte `futuro:` do `conteudo.js` (anos, frases, data do casamento, mensagem do cartão-postal…).
 - **Nomes proibidos dos filhos:** em `futuro.filhos.proibidos`. Maiúsculas e acentos não importam ("Kléber" barra "kleber").
 - **Fotos:** coloque na pasta `fotos/` e escreva o caminho no `conteudo.js` (ex.: `'fotos/nos.jpg'`). Para o site abrir rápido no 4G, use fotos de até ~300 KB e com no máximo 1600 px no lado maior. O GitHub diferencia maiúsculas (`Foto.JPG` ≠ `foto.jpg`) e não mostra `.HEIC`.
+- **Fotos e vídeos de vocês:** `fotos/*.jpg` são versões reduzidas dos originais (os originais `.jpeg` ficam fora do Git). Vídeo numa parada: é só pôr um `.mp4` em `foto:`; várias fotos: `fotos: [...]` abre em leque.
+- **Volume 2 (o filme):** as fotos de `fotos/futuro/` são do [Unsplash](https://unsplash.com/license) (uso livre), escolhidas sem pessoas — vocês só aparecem nas fotos reais.
 - **Músicas:** no Spotify, *Compartilhar → Copiar link da música*. O código depois de `/track/` (antes do `?`) vai em `spotifyId`.
 
 ## Ver no computador

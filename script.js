@@ -105,6 +105,16 @@ function entrarPagina(n) {
   if (travada(n)) socorro = setTimeout(() => liberar(sec), 60000);
 }
 
+// brilho e sombra que correm pelo papel enquanto a folha vira
+function brilhoFolha(pg, dur, easing, ida) {
+  const s = document.createElement('i');
+  s.className = 'sombra-folha';
+  s.style.top = pg.scrollTop + 'px';
+  pg.append(s);
+  s.animate([{ opacity: 0, backgroundPosition: ida ? '100% 0' : '0 0' }, { opacity: 1, offset: .5 }, { opacity: .5, backgroundPosition: ida ? '0 0' : '100% 0' }],
+    { duration: dur, easing }).finished.finally(() => s.remove());
+}
+
 async function irPara(p, { rapido = false } = {}) {
   if (ocupado || p === pos || p < 0 || p >= ordem.length) return;
   if (p > pos && !rapido && travada(ordem[pos])) {
@@ -134,12 +144,14 @@ async function irPara(p, { rapido = false } = {}) {
   } else if (frente) {
     nova.classList.add('atual', 'sob');
     velha.classList.add('saindo', 'virando');
+    if (!rapido) brilhoFolha(velha, dur, easing, true);
     await velha.animate(quadros, { duration: dur, easing }).finished;
     velha.classList.remove('saindo', 'virando', 'atual');
     nova.classList.remove('sob');
   } else {
     nova.classList.add('entrando', 'virando');
     velha.classList.add('sob');
+    if (!rapido) brilhoFolha(nova, dur, easing, false);
     await nova.animate([...quadros].reverse().map((q, k) => ({ ...q, offset: [0, .5, 1][k] })), { duration: dur, easing }).finished;
     nova.classList.remove('entrando', 'virando');
     nova.classList.add('atual');
@@ -265,12 +277,12 @@ CAP[1] = {
   trava: true,
   html: () => {
     const a = C.antes;
-    const pola = (src, leg, cls) => `<div class="a-pola ${cls}"><div class="pola"><span class="fita"></span>${foto(src)}</div><p>${esc(leg)}</p></div>`;
+    const pola = (src, leg, cls, foco) => `<div class="a-pola ${cls}"><div class="pola"><span class="fita"></span>${foco ? `<div class="recorte" role="img" style="background-image:url(&quot;${esc(src)}&quot;);background-position:${esc(foco)}"></div>` : foto(src)}</div><p>${esc(leg)}</p></div>`;
     return `<div class="antes">
       <p class="antes-txt">dois mundos, ainda sem saber um do outro…</p>
       <div class="antes-campo sem-arraste">
         <svg class="antes-fio" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 18 C 70 30, 20 70, 78 82" pathLength="1"/></svg>
-        ${pola(a.eu, a.euLegenda, 'a-eu')}${pola(a.voce, a.voceLegenda, 'a-voce')}
+        ${pola(a.eu, a.euLegenda, 'a-eu', a.euFoco)}${pola(a.voce, a.voceLegenda, 'a-voce', a.voceFoco)}
         <span class="a-op a-mais">+</span><span class="a-op a-igual">=</span>
         <div class="a-nos"><div class="pola"><span class="fita"></span>${foto(a.nos)}</div><p>${esc(a.nosLegenda)}</p></div>
       </div>
@@ -590,6 +602,14 @@ function geoParadas(n) {
   pts.forEach(p => { const my = (ant[1] + p[1]) / 2; d += ` C${ant[0]},${my} ${p[0]},${my} ${p[0]},${p[1]}`; ant = p; });
   return { pts, h, d };
 }
+// o que abre em cada parada: vídeo ("foto viva"), várias fotos em leque, ou uma foto
+const ehVideo = src => /\.(mp4|webm|mov)$/i.test(src || '');
+const midiaUma = src => ehVideo(src)
+  ? `<div class="pola viva"><span class="fita"></span><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata"></video><span class="ao-vivo">● ao vivo</span></div>`
+  : `<div class="pola"><span class="fita"></span>${foto(src)}</div>`;
+const midia = p => (p.fotos || []).length > 1
+  ? `<div class="leque">${p.fotos.map((f, k) => `<div class="leque-item" style="--k:${k}">${midiaUma(f)}</div>`).join('')}</div><p class="leque-dica">toque numa foto pra ver de perto</p>`
+  : midiaUma(p.foto);
 CAP[5] = {
   trava: true,
   html: () => {
@@ -632,7 +652,7 @@ CAP[5] = {
       <button class="dirigir">🚗 <span></span></button>
       <ol class="paradas">${paradas.map((p, i) => `<li class="parada" data-i="${i}"><span class="parada-n">${i + 1}</span>
         <span class="parada-nome">${esc(p.nome)}</span></li>`).join('')}</ol>
-      <div class="parada-pop" hidden><div class="pop-cartao"><div class="pola"><span class="fita"></span><img alt=""></div>
+      <div class="parada-pop" hidden><div class="pop-cartao"><div class="pop-midia"></div>
         <p class="pop-nome"></p><p class="pop-leg"></p><p class="pop-fechar">toque pra continuar →</p></div></div>
     </div>`;
   },
@@ -677,8 +697,7 @@ CAP[5] = {
       const i = proxima, p = paradas[i];
       som.tocar('pop');
       explosaoEm($$('.parada3d', sec)[i], { n: 14, raio: 80 });
-      $('img', pop).src = p.foto || '';
-      $('img', pop).onerror = function () { this.classList.add('quebrada'); };
+      $('.pop-midia', pop).innerHTML = midia(p);
       $('.pop-nome', pop).textContent = `${i + 1}. ${p.nome}`;
       $('.pop-leg', pop).textContent = p.legenda || '';
       await espera(500);
@@ -689,8 +708,15 @@ CAP[5] = {
       andando = false;
       botao.disabled = false;
     };
-    pop.onclick = () => {
+    pop.onclick = e => {
+      const item = e.target.closest('.leque-item');   // no leque, tocar numa foto traz ela pra frente
+      if (item && !item.classList.contains('frente')) {
+        $$('.leque-item', pop).forEach(el => el.classList.toggle('frente', el === item));
+        som.tocar('folha');
+        return;
+      }
       pop.hidden = true;
+      $('.pop-midia', pop).innerHTML = '';   // para o vídeo
       if (proxima >= paradas.length && !sec.dataset.livre) {
         // a câmera se afasta e mostra o caminho inteiro
         palco3.classList.add('visao');
@@ -1179,7 +1205,7 @@ async function viradaFinal() {
 }
 
 // ---------------- diagnóstico: abra o site com #debug ----------------
-const VERSAO = '7';
+const VERSAO = '8';
 if (location.hash.includes('debug')) {
   const caixa = document.createElement('pre');
   caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:10px;' +
@@ -1194,10 +1220,19 @@ if (location.hash.includes('debug')) {
 }
 
 // ---------------- início (chamado no fim do index.html, depois do futuro.js) ----------------
+// reflexo nas fotos: acompanha a inclinação do celular (ou o dedo/mouse)
+function ligarReflexo() {
+  const raiz = document.documentElement.style;
+  const poe = v => raiz.setProperty('--reflexo', Math.max(-30, Math.min(30, v)).toFixed(1) + '%');
+  addEventListener('deviceorientation', e => { if (e.gamma != null) poe(e.gamma * .8); });
+  addEventListener('pointermove', e => poe((e.clientX / innerWidth - .5) * 50), { passive: true });
+}
+
 function iniciar() {
   montarCeu();
   const comAbertura = montar();
   ligarNavegacao();
+  ligarReflexo();
   if (comAbertura && !location.hash.includes('pular')) abertura();
   else { som.iniciar(); setTimeout(() => entrarPagina(ordem[pos]), 200); }
   // o áudio só liga depois de um toque (regra dos navegadores)
