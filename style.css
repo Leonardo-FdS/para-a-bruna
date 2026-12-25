@@ -228,3 +228,38 @@ img.quebrada { visibility: hidden; }
   overflow-wrap: anywhere;
 }
 .az-item.revelado .az-motivo { filter: none; opacity: 1; }
+
+/* ---------- 9. jogo da velha ---------- */
+.velha { text-align: center; }
+.velha-topo, .velha-base { font-family: var(--titulo); font-size: 48px; line-height: 1.1; opacity: .18; transition: opacity .8s, transform .8s; }
+.velha.ganhou .velha-topo, .velha.ganhou .velha-base { opacity: 1; }
+.velha.ganhou .velha-base { color: var(--vermelho); transform: scale(1.08); }
+.velha-grade { display: grid; grid-template-columns: repeat(3, 1fr); width: 84%; margin: 10px auto; aspect-ratio: 1; }
+.casa {
+  font-family: var(--titulo); font-size: 56px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  border-color: rgba(242,242,242,.85); border-style: solid; border-width: 0;
+}
+.casa:nth-child(-n+6) { border-bottom-width: 3px; }
+.casa:not(:nth-child(3n)) { border-right-width: 3px; }
+.coracao-casa::before {
+  content: ''; width: 70%; aspect-ratio: 1; background: var(--vermelho); animation: carimbo .35s ease-out;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15 0 11 0 6.5 0 3 2.7 0 6.2 0 8.6 0 10.8 1.4 12 3.5 13.2 1.4 15.4 0 17.8 0 21.3 0 24 3 24 6.5 24 11 19 15 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15 0 11 0 6.5 0 3 2.7 0 6.2 0 8.6 0 10.8 1.4 12 3.5 13.2 1.4 15.4 0 17.8 0 21.3 0 24 3 24 6.5 24 11 19 15 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@keyframes carimbo { from { transform: scale(1.6); opacity: 0; } }
+.velha-denovo { margin-top: 6px; font-size: 22px; padding: 8px 18px; border: 2px solid rgba(242,242,242,.4); border-radius: 30px; visibility: hidden; }
+.velha.ganhou .velha-denovo { visibility: visible; }
+.velha.ganhou .velha-msg { visibility: hidden; }
+
+/* ---------- 10. quebra-cabeça ---------- */
+.pecas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 86%; margin: 4px auto 0; aspect-ratio: 4/5; transition: gap .8s; }
+.peca {
+  background-size: 300% 300%; background-color: #2a2a2a; border: 2px dashed rgba(255,255,255,.7);
+  transition: transform .2s, border-color .8s;
+}
+.peca.sel { transform: scale(.92); border: 3px solid var(--vermelho); }
+.quebra.feito .pecas { gap: 0; }
+.quebra.feito .peca { border: 0; }
+.quebra-frase { font-family: var(--titulo); font-size: 40px; text-align: center; color: var(--vermelho); opacity: 0; transform: scale(.8); transition: .8s .5s; }
+.quebra.feito .quebra-frase { opacity: 1; transform: none; }
+.quebra.feito .dica { display: none; }

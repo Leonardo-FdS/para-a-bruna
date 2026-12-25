@@ -309,6 +309,79 @@ CAP[8] = {
   },
 };
 
+// ---------------- 9. jogo da velha ----------------
+CAP[9] = {
+  html: () => {
+    const v = C.velha;
+    return `<div class="velha">
+      <p class="velha-topo">${esc(v.topo)}</p>
+      <div class="velha-grade">${Array.from({ length: 9 }, (_, i) => `<button class="casa" data-i="${i}" aria-label="casa ${i + 1}"></button>`).join('')}</div>
+      <p class="velha-base">${esc(v.base)}</p>
+      <p class="dica velha-msg">${esc(v.dica)}</p>
+      <button class="velha-denovo">${esc(v.denovo)}</button>
+    </div>`;
+  },
+  ligar: sec => {
+    const box = $('.velha', sec), casas = $$('.casa', sec), msg = $('.velha-msg', sec);
+    let t, travado;
+    const desenha = () => casas.forEach((c, i) => {
+      c.textContent = t[i] === '✕' ? '✕' : '';
+      c.classList.toggle('coracao-casa', t[i] === '♥');
+    });
+    const novo = () => { t = Array(9).fill(''); travado = false; box.classList.remove('ganhou'); msg.textContent = C.velha.dica; desenha(); };
+    const fim = v => {
+      if (v === '♥') { travado = true; box.classList.add('ganhou'); return true; }
+      if (v === 'empate') { travado = true; msg.textContent = C.velha.empate; setTimeout(novo, 1600); return true; }
+      return false;
+    };
+    casas.forEach((c, i) => c.onclick = () => {
+      if (travado || t[i]) return;
+      t[i] = '♥'; desenha();
+      if (fim(vencedor(t))) return;
+      travado = true;
+      setTimeout(() => {
+        const j = jogadaBurra(t);
+        if (j >= 0) t[j] = '✕';
+        desenha(); travado = false;
+        fim(vencedor(t));
+      }, reduz ? 100 : 500);
+    });
+    $('.velha-denovo', sec).onclick = novo;
+    novo();
+  },
+};
+
+// ---------------- 10. quebra-cabeça ----------------
+CAP[10] = {
+  html: () => `<div class="quebra">
+      <div class="pecas"></div>
+      <p class="dica">${esc(C.quebra.dica)}</p>
+      <p class="quebra-frase">${esc(C.quebra.frase)}</p>
+    </div>`,
+  ligar: sec => {
+    const box = $('.quebra', sec), grade = $('.pecas', sec);
+    let ordem = embaralhar(9), sel = null;
+    const desenha = () => {
+      grade.innerHTML = ordem.map((p, pos) =>
+        `<button class="peca${sel === pos ? ' sel' : ''}" data-pos="${pos}" aria-label="peça"
+           style="background-image:url('${esc(C.quebra.foto)}');background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%"></button>`).join('');
+    };
+    grade.addEventListener('click', e => {
+      const b = e.target.closest('.peca');
+      if (!b || box.classList.contains('feito')) return;
+      const pos = +b.dataset.pos;
+      if (sel === null) sel = pos;
+      else {
+        if (sel !== pos) [ordem[sel], ordem[pos]] = [ordem[pos], ordem[sel]];
+        sel = null;
+      }
+      desenha();
+      if (completo(ordem)) box.classList.add('feito');
+    });
+    desenha();
+  },
+};
+
 // ---------------- início ----------------
 montar();
 ligarNavegacao();

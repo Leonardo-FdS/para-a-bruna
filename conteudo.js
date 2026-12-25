@@ -15,7 +15,7 @@ window.CONTEUDO = {
   capitulos: [
     'Antes de nós', 'De longe', 'Os tropeços no caminho', 'O dia 19',
     'O primeiro encontro', 'Músicas que me lembram você', 'Meu coração',
-    'De A a Z: por que eu te amo', 'Você ganhou', 'Você me completa',
+    'De A a Z: por que eu te amo', 'Jogo da velha', 'Quebra-cabeça',
     'Nós em outro universo', 'Uma carta pra você', 'Fim?',
   ],
 
