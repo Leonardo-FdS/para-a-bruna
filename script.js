@@ -382,6 +382,40 @@ CAP[10] = {
   },
 };
 
+// ---------------- 11. outro universo ----------------
+CAP[11] = {
+  html: () => `<div class="universo">${C.universo.map((u, i) =>
+    `<figure class="colado c${i % 4}"><div class="moldura">${foto(u.img, u.legenda)}</div><figcaption>${esc(u.legenda)}</figcaption></figure>`).join('')}</div>`,
+};
+
+// ---------------- 12. a carta ----------------
+CAP[12] = {
+  html: () => {
+    const c = C.carta;
+    return `<div class="carta">
+      <button class="envelope coracoes branco" aria-label="abrir a carta"><span class="aba"></span><span class="selo">♥</span></button>
+      <p class="dica">${esc(c.dica)}</p>
+      <div class="papel-carta">
+        ${c.paragrafos.map(p => `<p class="linha">${esc(p)}</p>`).join('')}
+        <p class="linha assinatura">${esc(c.assinatura)}</p>
+      </div>
+    </div>`;
+  },
+  ligar: sec => {
+    $('.envelope', sec).onclick = () => {
+      const box = $('.carta', sec);
+      if (box.classList.contains('aberta')) return;
+      box.classList.add('aberta');
+      let t = 900;
+      sequencia(sec, $$('.linha', sec).map(l => {
+        const passo = [t, () => l.classList.add('escrita')];
+        t += Math.min(2600, 500 + l.textContent.length * 18);
+        return passo;
+      }));
+    };
+  },
+};
+
 // ---------------- início ----------------
 montar();
 ligarNavegacao();
