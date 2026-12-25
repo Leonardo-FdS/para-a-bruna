@@ -18,7 +18,7 @@ s { text-decoration-color: var(--vermelho); text-decoration-thickness: 2px; }
 }
 .page {
   position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
-  padding: 58px 22px 90px; visibility: hidden;
+  padding: 34px 22px 90px; visibility: hidden;
   background: var(--ruido), radial-gradient(circle at 30% 15%, #262626 0, var(--papel) 70%);
   transform-origin: left center; backface-visibility: hidden; touch-action: pan-y;
   box-shadow: inset 14px 0 18px -14px rgba(0,0,0,.9);
@@ -29,12 +29,6 @@ s { text-decoration-color: var(--vermelho); text-decoration-thickness: 2px; }
   #livro { border-left: 6px solid #0f0f0f; box-shadow: 0 0 60px rgba(0,0,0,.7); }
 }
 
-#topo {
-  position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(480px, 100%); z-index: 5;
-  text-align: center; padding: 12px 0 18px; font-size: 17px; color: rgba(242,242,242,.55); pointer-events: none;
-  background: linear-gradient(#1c1c1c 55%, transparent);
-}
-#topo:empty { display: none; }
 #setas {
   position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   width: min(480px, 100%); display: flex; justify-content: space-between; padding: 0 16px; z-index: 5;
@@ -106,11 +100,8 @@ img.quebrada { visibility: hidden; }
 @keyframes cresce { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
 
 /* ---------- 2. de longe ---------- */
-.longe-mapa { width: 100%; height: auto; overflow: visible; }
-.longe-mapa text { font-family: var(--letra); font-size: 20px; fill: var(--texto); }
-@keyframes revela { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.longe.anima .longe-mapa { animation: revela 1.8s ease-out both; }
-.longe-km { text-align: center; font-family: var(--titulo); font-size: 44px; color: var(--amarelo); margin: 4px 0 16px; }
+
+.longe-km { text-align: center; font-family: var(--titulo); font-size: 44px; color: var(--amarelo); margin: 10px 0 0; line-height: 1; }
 .longe-txt { margin-bottom: 12px; line-height: 1.25; }
 
 /* ---------- 3. tropeços ---------- */
@@ -153,12 +144,24 @@ img.quebrada { visibility: hidden; }
   position: relative; color: #fff; font-family: var(--titulo); font-size: 22px; z-index: 0;
 }
 .dia-especial::before {
-  content: '♥'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  content: '♥'; opacity: 0; transition: opacity .4s; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   color: var(--vermelho); font-size: 58px; z-index: -1; animation: pulsa 1.2s ease-in-out infinite;
 }
 @keyframes pulsa { 0%,100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
-.frase19 { font-family: var(--titulo); font-size: 30px; margin-top: 26px; opacity: 0; transform: translateY(10px); transition: .8s; }
-.frase19.visivel { opacity: 1; transform: none; }
+.frase19 { font-family: var(--titulo); font-size: 30px; margin-top: 10px; opacity: 0; transform: translateY(10px); transition: .8s; }
+
+.dia { position: relative; transition: opacity .3s; }
+.dia.depois { opacity: .3; }
+.dia.passou { opacity: .45; }
+.dia.passou::after {
+  content: '✕'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--vermelho); font-size: 34px; animation: carimbo .25s ease-out;
+}
+.cal.chegou .dia-especial::before { opacity: 1; animation: pulsa 1.2s ease-in-out infinite, carimbo .4s ease-out; }
+.cal-falta { font-size: 24px; margin-top: 18px; opacity: .8; transition: opacity .5s; }
+.cal.chegou .cal-falta { opacity: 0; }
+.cal.chegou .frase19 { opacity: 1; transform: none; transition-delay: .5s; }
+
 
 /* ---------- 5. o primeiro encontro ---------- */
 .encontro { position: relative; padding-top: 6px; }
@@ -304,7 +307,7 @@ img.quebrada { visibility: hidden; }
   font-family: var(--titulo); font-size: 26px; padding: 12px 26px; border-radius: 40px;
   border: 2px solid var(--amarelo); color: var(--amarelo); animation: aparece 1s 2.2s both;
 }
-body.final #setas, body.final #topo { visibility: hidden; }
+body.final #setas { visibility: hidden; }
 
 #fogos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 
@@ -333,3 +336,26 @@ body.final #setas, body.final #topo { visibility: hidden; }
 .capa.virada .n2 { transition-delay: 2.7s; }
 .capa.virada .feliz { transition-delay: 4s; }
 .capa.virada .mensagem { transition-delay: 5s; }
+
+/* ---------- mapas ---------- */
+.mapa { display: block; width: calc(100% + 44px); margin: 0 -22px; height: auto; }
+.mapa-rotulo { font-family: var(--titulo); font-size: 17px; fill: #fff; paint-order: stroke; stroke: #161616; stroke-width: 4px; }
+.mapa-uf { font-family: var(--titulo); font-size: 26px; fill: rgba(255,255,255,.13); text-anchor: middle; }
+.mapa-mar { font-family: var(--letra); font-size: 15px; fill: rgba(160,190,220,.5); text-anchor: middle; letter-spacing: 2px; }
+.longe-sub { text-align: center; font-size: 18px; opacity: .6; margin-bottom: 16px; }
+
+/* ---------- paradas ---------- */
+.paradas-titulo { font-family: var(--titulo); font-weight: 400; font-size: 34px; margin: 34px 0 10px; }
+.paradas-mapa { border-top: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; }
+.parada-pino { animation: aparece .5s both; }
+.parada-num { font-family: var(--titulo); font-size: 14px; fill: #fff; }
+.paradas { list-style: none; margin-top: 16px; display: grid; gap: 16px; }
+.parada { display: flex; align-items: center; gap: 12px; }
+.parada-n {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--vermelho); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-family: var(--titulo); font-size: 18px;
+}
+.parada-foto { flex: none; width: 92px; aspect-ratio: 1; transform: rotate(-2deg); }
+.parada:nth-child(even) .parada-foto { transform: rotate(2deg); }
+.parada-nome { font-family: var(--titulo); font-size: 24px; line-height: 1.1; }
+.parada-leg { font-size: 20px; opacity: .75; line-height: 1.15; }

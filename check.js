@@ -1,7 +1,7 @@
 // Verificação da lógica. Rode `node check.js` ou abra check.html.
 (() => {
 const L = typeof require !== 'undefined' ? require('./logica.js') : window;
-const { calendario, vencedor, jogadaBurra, embaralhar, completo } = L;
+const { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm } = L;
 let ok = 0, falhas = [];
 const assert = (c, msg) => c ? ok++ : falhas.push(msg || new Error().stack.split('\n')[2]);
 
@@ -27,6 +27,11 @@ for (let k = 0; k < 200; k++) {
 for (let k = 0; k < 200; k++) assert(embaralhar(9).join() !== '0,1,2,3,4,5,6,7,8', 'embaralhar devolveu resolvido');
 assert(embaralhar(9).slice().sort().join() === '0,1,2,3,4,5,6,7,8', 'embaralhar é permutação');
 assert(completo([0,1,2,3,4,5,6,7,8]) && !completo([1,0,2,3,4,5,6,7,8]), 'completo');
+
+// Timbó/SC → Penha, São Paulo/SP: ~455 km em linha reta
+const d = distanciaKm([-26.8233, -49.2717], [-23.5290, -46.5420]);
+assert(d > 440 && d < 470, 'distância Timbó–Penha ~455 km, deu ' + d);
+assert(distanciaKm([-23.5, -46.5], [-23.5, -46.5]) === 0, 'mesmo ponto = 0');
 
 const res = falhas.length ? `FALHOU ${falhas.length}: ${[...new Set(falhas)].join(' | ')}` : `OK ${ok}/${ok}`;
 if (typeof document !== 'undefined') document.body.textContent = res;

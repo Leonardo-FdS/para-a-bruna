@@ -20,13 +20,15 @@ window.CONTEUDO = {
   ],
 
   antes: {
-    eu: 'fotos/exemplo-1.svg', euLegenda: 'mini eu ♡',
-    voce: 'fotos/exemplo-2.svg', voceLegenda: 'mini você ♡',
+    eu: 'fotos/exemplo-1.svg', euLegenda: 'mini Léo ♡',
+    voce: 'fotos/exemplo-2.svg', voceLegenda: 'mini Bruna ♡',
     nos: 'fotos/exemplo-3.svg', nosLegenda: 'nós ♡',
   },
 
   longe: {
-    eu: 'Minha cidade', ela: 'Sua cidade', km: 1000,
+    // lat/lon de cada cidade (Google Maps: clique com o botão direito no lugar → copie os números)
+    eu: { nome: 'Timbó/SC', lat: -26.8233, lon: -49.2717 },
+    ela: { nome: 'Penha · São Paulo/SP', lat: -23.5290, lon: -46.5420 },
     texto: [
       'A gente se conheceu em [onde/como].',
       'A primeira mensagem foi: "[escreva aqui]".',
@@ -55,6 +57,14 @@ window.CONTEUDO = {
     mapa: 'fotos/exemplo-mapa.svg',
     lugar: '[Nome do lugar]',
     fotos: ['fotos/exemplo-1.svg', 'fotos/exemplo-2.svg'],
+    // As paradas aparecem num mapa, na ordem, com foto e legenda (foto e legenda são opcionais)
+    paradasTitulo: 'nossas paradas',
+    paradas: [
+      { nome: 'Timbó', lat: -26.8233, lon: -49.2717, foto: 'fotos/exemplo-1.svg', legenda: 'onde tudo começou' },
+      { nome: '[Praia 1]', lat: -26.7650, lon: -48.6720, foto: 'fotos/exemplo-2.svg', legenda: 'troque pelo nome e pela foto' },
+      { nome: 'Beto Carrero World', lat: -26.8010, lon: -48.6160, foto: 'fotos/exemplo-3.svg', legenda: 'nosso dia no parque' },
+      { nome: '[Praia 2]', lat: -26.9930, lon: -48.6300, foto: 'fotos/exemplo-1.svg', legenda: 'troque pelo nome e pela foto' },
+    ],
   },
 
   musicas: {

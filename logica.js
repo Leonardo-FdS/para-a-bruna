@@ -37,4 +37,11 @@ function embaralhar(n) {
 
 function completo(ordem) { return ordem.every((p, i) => p === i); }
 
-if (typeof module !== 'undefined') module.exports = { calendario, vencedor, jogadaBurra, embaralhar, completo };
+// Distância em linha reta (km) entre [lat, lon] e [lat, lon] — fórmula de haversine.
+function distanciaKm([la1, lo1], [la2, lo2]) {
+  const r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2) ** 2 +
+    Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(a)));
+}
+
+if (typeof module !== 'undefined') module.exports = { calendario, vencedor, jogadaBurra, embaralhar, completo, distanciaKm };

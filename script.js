@@ -44,7 +44,6 @@ function montar() {
 }
 
 function atualizarUI() {
-  $('#topo').textContent = atual ? `capítulo ${atual} de ${TOTAL}` : '';
   $('#ant').disabled = atual === 0;
   $('#prox').disabled = atual === TOTAL;
 }
@@ -147,24 +146,72 @@ CAP[1] = {
   entrar: sec => reanimar($('.antes', sec), 'junto'),
 };
 
+// ---------------- mapa (SVG desenhado por latitude/longitude) ----------------
+// Litoral de Angra (RJ) até Garopaba (SC), de norte a sul: [lat, lon].
+const COSTA = [[-22.95,-44.2],[-23.0,-44.3],[-23.22,-44.72],[-23.43,-45.07],[-23.62,-45.4],[-23.8,-45.4],[-23.85,-46.14],
+  [-23.98,-46.3],[-24.0,-46.4],[-24.18,-46.79],[-24.32,-47.0],[-24.7,-47.55],[-25.02,-47.93],[-25.3,-48.1],[-25.55,-48.3],
+  [-25.88,-48.57],[-26.12,-48.62],[-26.24,-48.55],[-26.45,-48.62],[-26.63,-48.68],[-26.76,-48.665],[-26.765,-48.62],[-26.775,-48.595],[-26.81,-48.59],[-26.85,-48.62],
+  [-26.88,-48.65],[-26.95,-48.62],[-26.99,-48.63],[-27.08,-48.58],[-27.15,-48.5],[-27.3,-48.55],
+  [-27.45,-48.38],[-27.7,-48.48],[-27.85,-48.55],[-28.1,-48.65]];
+
+// Monta um SVG que enquadra os pontos ([lat, lon]) com folga. Devolve { svg (abre a tag), xy(lat, lon) }.
+function enquadra(pontos, largura = 340, altura = 260, folga = 0.35) {
+  const lats = pontos.map(p => p[0]), lons = pontos.map(p => p[1]);
+  const k = Math.cos((Math.max(...lats) + Math.min(...lats)) / 2 * Math.PI / 180);   // corrige a escala da longitude
+  let x0 = Math.min(...lons) * k, x1 = Math.max(...lons) * k, y0 = -Math.max(...lats), y1 = -Math.min(...lats);
+  const dx = Math.max(x1 - x0, .05), dy = Math.max(y1 - y0, .05);
+  x0 -= dx * folga; x1 += dx * folga; y0 -= dy * folga; y1 += dy * folga;
+  const esc_ = Math.min(largura / (x1 - x0), altura / (y1 - y0));
+  const ox = (largura - (x1 - x0) * esc_) / 2, oy = (altura - (y1 - y0) * esc_) / 2;
+  const xy = (lat, lon) => [+(ox + (lon * k - x0) * esc_).toFixed(1), +(oy + (-lat - y0) * esc_).toFixed(1)];
+  const mar = [...COSTA, [-40, -30], [-10, -30]].map(([la, lo]) => xy(la, lo).join(',')).join(' ');
+  return {
+    xy,
+    fundo: `<rect width="${largura}" height="${altura}" fill="#1b1b1b"/>
+      <polygon points="${mar}" fill="#1f2d3a" stroke="rgba(160,190,220,.55)" stroke-width="1.2" stroke-linejoin="round"/>`,
+    viewBox: `0 0 ${largura} ${altura}`,
+  };
+}
+
+// Pino de mapa com rótulo
+const pino = (xy, nome, lado = 'baixo', cor = '#e0262b') => {
+  const [x, y] = xy, ty = lado === 'cima' ? y - 14 : y + 24;
+  return `<circle cx="${x}" cy="${y}" r="7" fill="${cor}" stroke="#fff" stroke-width="2"/>
+    <text x="${x}" y="${ty}" text-anchor="middle" class="mapa-rotulo">${esc(nome)}</text>`;
+};
+
 // ---------------- 2. de longe ----------------
 CAP[2] = {
   html: () => {
-    const l = C.longe;
+    const { eu, ela, texto } = C.longe;
+    const m = enquadra([[eu.lat, eu.lon], [ela.lat, ela.lon]], 340, 300, .45);
+    const a = m.xy(eu.lat, eu.lon), b = m.xy(ela.lat, ela.lon);
+    // curva puxada para o interior (oeste) para o caminho não cair no mar
+    const c = [(a[0] + b[0]) / 2 - 70, (a[1] + b[1]) / 2 - 10];
+    const rota = `M${a} Q${c} ${b}`;
+    const uf = (nome, lat, lon) => { const [x, y] = m.xy(lat, lon); return `<text x="${x}" y="${y}" class="mapa-uf">${nome}</text>`; };
     return `<div class="longe">
-      <svg viewBox="0 0 340 200" class="longe-mapa" aria-hidden="true">
-        <path d="M50 150 C 120 40, 220 40, 290 70" fill="none" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/>
-        <circle cx="50" cy="150" r="9" fill="#e0262b"/><circle cx="290" cy="70" r="9" fill="#e0262b"/>
-        <text x="50" y="185" text-anchor="middle">${esc(l.eu)}</text>
-        <text x="290" y="105" text-anchor="middle">${esc(l.ela)}</text>
+      <svg viewBox="${m.viewBox}" class="longe-mapa mapa" aria-label="mapa de ${esc(eu.nome)} até ${esc(ela.nome)}">
+        ${m.fundo}
+        ${uf('SP', -22.9, -48.4)}${uf('PR', -24.9, -51.2)}${uf('SC', -27.25, -50.6)}
+        <text x="${m.xy(-25.3, -46.3).join('" y="')}" class="mapa-mar">oceano atlântico</text>
+        <path id="rota-longe" d="${rota}" fill="none" stroke="#f2f2f2" stroke-width="2.5" stroke-dasharray="7 8" stroke-linecap="round" opacity=".85"/>
+        ${pino(a, eu.nome, 'baixo')}${pino(b, ela.nome, 'cima')}
+        <text class="viajante" font-size="22" text-anchor="middle" dominant-baseline="middle" fill="#ff4fa3">♥
+          <animateMotion dur="3.2s" begin="indefinite" fill="freeze" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline"
+            keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"><mpath href="#rota-longe"/></animateMotion>
+        </text>
       </svg>
       <p class="longe-km"><span class="km">0</span> km</p>
-      ${l.texto.map(t => `<p class="longe-txt">${esc(t)}</p>`).join('')}
+      <p class="longe-sub">em linha reta entre nós</p>
+      ${texto.map(t => `<p class="longe-txt">${esc(t)}</p>`).join('')}
     </div>`;
   },
   entrar: sec => {
-    reanimar($('.longe', sec), 'anima');
-    const alvo = C.longe.km, el = $('.km', sec), t0 = performance.now(), dur = reduz ? 1 : 1800;
+    const { eu, ela } = C.longe;
+    const alvo = distanciaKm([eu.lat, eu.lon], [ela.lat, ela.lon]);
+    const el = $('.km', sec), t0 = performance.now(), dur = reduz ? 1 : 1800;
+    if (!reduz) $('animateMotion', sec)?.beginElement();
     const passo = t => {
       const p = Math.min(1, (t - t0) / dur);
       el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3))).toLocaleString('pt-BR');
@@ -207,35 +254,60 @@ CAP[4] = {
   html: () => {
     const d = C.dia19;
     const celulas = calendario(d.ano, d.mes).map(n =>
-      n === d.dia ? `<button class="dia dia-especial" aria-label="dia ${n}">${n}</button>`
-                  : `<span class="dia">${n ?? ''}</span>`).join('');
+      n === +d.dia ? `<button class="dia dia-especial" data-d="${n}" aria-label="dia ${n}">${n}</button>`
+                   : `<span class="dia${n > d.dia ? ' depois' : ''}" data-d="${n ?? ''}">${n ?? ''}</span>`).join('');
     return `<div class="cal">
       <p class="cal-mes">${MESES[d.mes - 1].toUpperCase()}</p>
       <p class="cal-ano">${d.ano}</p>
       <svg class="onda" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M0 7 Q 12 0 25 7 T 50 7 T 75 7 T 100 7 T 125 7 T 150 7 T 175 7 T 200 7 T 225 7 T 250 7 T 275 7 T 300 7" fill="none" stroke="#f2c94c" stroke-width="3"/></svg>
       <div class="cal-grade">${['D','S','T','Q','Q','S','S'].map(s => `<span class="sem">${s}</span>`).join('')}${celulas}</div>
+      <p class="cal-falta">faltam <span>${d.dia - 1}</span> dias</p>
       <p class="frase19">${esc(d.frase)}</p>
-      <p class="dica">toque no dia ♥</p>
     </div>`;
   },
-  ligar: sec => {
-    $('.dia-especial', sec).onclick = () => {
-      $('.frase19', sec).classList.add('visivel');
-      $('.dica', sec).style.visibility = 'hidden';
-    };
+  // os dias vão passando um a um até o 19
+  entrar: sec => {
+    const d = +C.dia19.dia, cal = $('.cal', sec), falta = $('.cal-falta span', sec);
+    const dias = $$('.dia[data-d]', sec).filter(x => +x.dataset.d && +x.dataset.d < d);
+    cal.classList.remove('chegou');
+    dias.forEach(x => x.classList.remove('passou'));
+    falta.textContent = d - 1;
+    const passos = dias.map((x, i) => [500 + i * 170, () => { x.classList.add('passou'); falta.textContent = d - 2 - i; }]);
+    passos.push([500 + dias.length * 170 + 300, () => cal.classList.add('chegou')]);
+    sequencia(sec, passos);
   },
+  sair: limparSequencia,
 };
 
 // ---------------- 5. o primeiro encontro ----------------
 CAP[5] = {
   html: () => {
-    const e = C.encontro;
+    const e = C.encontro, paradas = e.paradas || [];
+    let mapa = '';
+    if (paradas.length) {
+      const m = enquadra(paradas.map(p => [p.lat, p.lon]), 340, 250, .3);
+      const pts = paradas.map(p => m.xy(p.lat, p.lon));
+      mapa = `<svg viewBox="${m.viewBox}" class="mapa paradas-mapa" aria-label="mapa das nossas paradas">
+        ${m.fundo}
+        <polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#f2c94c" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+        ${pts.map(([x, y], i) => `<g class="parada-pino" style="animation-delay:${.3 + i * .35}s">
+          <circle cx="${x}" cy="${y}" r="11" fill="#e0262b" stroke="#fff" stroke-width="2"/>
+          <text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" class="parada-num">${i + 1}</text></g>`).join('')}
+      </svg>`;
+    }
     return `<div class="encontro">
       <div class="papel coracoes"></div>
       <div class="mapa-moldura">${foto(e.mapa, 'mapa do lugar')}</div>
       <p class="etiqueta">${esc(e.etiqueta)}</p>
       <p class="lugar">📍 ${esc(e.lugar)}</p>
-      <div class="encontro-fotos">${e.fotos.map((f, i) => `<div class="perolas ef${i % 2}">${foto(f)}</div>`).join('')}</div>
+      ${(e.fotos || []).length ? `<div class="encontro-fotos">${e.fotos.map((f, i) => `<div class="perolas ef${i % 2}">${foto(f)}</div>`).join('')}</div>` : ''}
+      ${paradas.length ? `<h3 class="paradas-titulo">${esc(e.paradasTitulo || 'nossas paradas')}</h3>
+        ${mapa}
+        <ol class="paradas">${paradas.map((p, i) => `<li class="parada">
+          <span class="parada-n">${i + 1}</span>
+          ${p.foto ? `<div class="perolas parada-foto">${foto(p.foto, p.nome)}</div>` : ''}
+          <div><p class="parada-nome">${esc(p.nome)}</p>${p.legenda ? `<p class="parada-leg">${esc(p.legenda)}</p>` : ''}</div>
+        </li>`).join('')}</ol>` : ''}
     </div>`;
   },
 };
