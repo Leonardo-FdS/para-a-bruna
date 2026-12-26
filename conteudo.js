@@ -85,15 +85,16 @@ window.CONTEUDO = {
 
   musicas: {
     dica: 'toque num disco pra colocar na vitrola',
-    playlist: 'https://open.spotify.com/',
-    // spotifyId: o código depois de /track/ no link da música
+    // link de uma playlist de vocês no Spotify (deixe vazio pra esconder o botão)
+    playlist: '',
+    // spotifyId: o código depois de /track/ no link da música · frase: troque pela sua
     faixas: [
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 1', artista: 'Artista', capa: 'fotos/exemplo-1.svg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 2', artista: 'Artista', capa: 'fotos/exemplo-2.svg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 3', artista: 'Artista', capa: 'fotos/exemplo-3.svg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 4', artista: 'Artista', capa: 'fotos/exemplo-1.svg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 5', artista: 'Artista', capa: 'fotos/exemplo-2.svg', frase: 'Por que essa me lembra você…' },
-      { spotifyId: '4cOdK2wGLETKBW3PvgPWqT', titulo: 'Música 6', artista: 'Artista', capa: 'fotos/exemplo-3.svg', frase: 'Por que essa me lembra você…' },
+      { spotifyId: '3BQAK2pnTpfZvLg2MUUU5i', titulo: 'Samurai', artista: 'Djavan', capa: 'https://i.scdn.co/image/ab67616d00001e02ff6dbdb76c0cce850eb706e3', frase: 'Essa tem cara de domingo de manhã com você do lado.' },
+      { spotifyId: '3cqeso9qMA6HoISorEoFfk', titulo: 'Céu Azul', artista: 'Charlie Brown Jr.', capa: 'https://i.scdn.co/image/ab67616d00001e024a67d6a2fea7ec3958232f98', frase: 'De longe, o céu que eu olho é o mesmo que você olha.' },
+      { spotifyId: '29fc1RinBg7npe9NtS4yDO', titulo: 'Oxygen', artista: 'Porch Light', capa: 'https://i.scdn.co/image/ab67616d00001e02f945ae892b9e26ea79cf8370', frase: 'Você virou o meu ar, e eu nem percebi quando.' },
+      { spotifyId: '3mTUqLbtWm2DAEwvQTyu4d', titulo: 'Ela Só Quer Paz', artista: 'Projota', capa: 'https://i.scdn.co/image/ab67616d00001e021e685c0ab379cedfba4c3ba0', frase: 'Eu quero ser a sua paz, todo santo dia.' },
+      { spotifyId: '1hdgaVzJS76JdmRhxlhbto', titulo: 'Alucinado', artista: 'Doce Encontro, Mumuzinho', capa: 'https://i.scdn.co/image/ab67616d00001e0234b04254294fcf72fcfa3651', frase: 'É exatamente assim que eu fico por você.' },
+      { spotifyId: '3w6f9LnFTWoiXkQcn98ywI', titulo: '31.12', artista: 'Jorge & Mateus', capa: 'https://i.scdn.co/image/ab67616d00001e027cb10fa32970bca9b39a1e68', frase: 'A nossa virada de ano vai ser assim: juntos.' },
     ],
   },
 

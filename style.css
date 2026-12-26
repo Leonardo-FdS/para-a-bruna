@@ -417,38 +417,109 @@ body[data-tema="noite"] #ceu .brilho { color: #ffe9b8; text-shadow: 0 0 6px #fff
 .pop-fechar { font-size: 18px; color: #ffe1e6; margin-top: 10px; animation: boia 1.6s infinite; }
 
 /* ---------- 6. músicas ---------- */
-.vitrola { display: flex; justify-content: center; margin-top: 4px; }
+.vitrola { display: flex; justify-content: center; margin-top: 4px; perspective: 900px; }
+/* caixa de nogueira com veios, bordas chanfradas e pezinhos */
 .vitrola-caixa {
-  position: relative; width: 300px; height: 186px; border-radius: 14px;
-  background: linear-gradient(160deg, #a16a45, #7a4a2e); box-shadow: 0 12px 24px rgba(90,60,40,.35), inset 0 0 0 4px rgba(255,255,255,.08);
+  position: relative; width: 310px; height: 214px; border-radius: 12px; transform: rotateX(8deg);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16), transparent 22%, transparent 80%, rgba(0,0,0,.22)),
+    repeating-linear-gradient(93deg, rgba(40,18,6,.10) 0 1px, transparent 1px 5px, rgba(255,220,180,.05) 5px 7px, transparent 7px 13px),
+    radial-gradient(ellipse 60% 30% at 70% 40%, rgba(255,210,160,.12), transparent),
+    linear-gradient(160deg, #94603b, #6b4024 55%, #55311a);
+  box-shadow: 0 2px 0 #3e2210, 0 6px 0 #2f190b, 0 18px 26px rgba(40,20,8,.45),
+    inset 0 1px 0 rgba(255,235,210,.35), inset 0 0 0 3px rgba(0,0,0,.12);
 }
-.prato { position: absolute; left: 18px; top: 16px; width: 154px; height: 154px; border-radius: 50%; background: #2a2a2a; box-shadow: inset 0 0 0 6px #3a3a3a; display: flex; align-items: center; justify-content: center; }
+.vitrola-caixa::before, .vitrola-caixa::after {
+  content: ''; position: absolute; bottom: -12px; width: 34px; height: 9px; border-radius: 0 0 8px 8px;
+  background: linear-gradient(#2a2a2a, #111); box-shadow: 0 3px 4px rgba(0,0,0,.35);
+}
+.vitrola-caixa::before { left: 20px; } .vitrola-caixa::after { right: 20px; }
+
+/* prato de alumínio escovado, com os pontinhos de estroboscópio na borda */
+.prato {
+  position: absolute; left: 14px; top: 12px; width: 164px; height: 164px; border-radius: 50%;
+  background:
+    repeating-conic-gradient(rgba(60,60,60,.55) 0 1.4deg, transparent 1.4deg 6deg),
+    conic-gradient(from 30deg, #e9e9e9, #a9a9a9, #f5f5f5, #9c9c9c, #ececec, #b0b0b0, #e9e9e9);
+  box-shadow: 0 4px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.6);
+  display: flex; align-items: center; justify-content: center;
+}
+.tapete { position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle, #2b2b2b, #161616 70%); box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
 .disco-vitrola, .disco-voando, .lp-disco {
-  border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 2px, #222 2px 4px); box-shadow: inset 0 0 0 2px #333;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 33%, rgba(255,255,255,.06) 34%, transparent 35%, transparent 66%, rgba(255,255,255,.07) 67%, transparent 68%),
+    repeating-radial-gradient(circle, #0d0d0d 0 1.2px, #1c1c1c 1.2px 2.4px);
+  box-shadow: inset 0 0 0 2px #2c2c2c, 0 1px 3px rgba(0,0,0,.6);
 }
-.disco-vitrola { width: 138px; height: 138px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; }
-.rotulo { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: var(--vermelho); }
+.disco-vitrola { position: relative; width: 148px; height: 148px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; }
+.rotulo { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--vermelho); box-shadow: 0 0 0 2px #111, inset 0 0 6px rgba(0,0,0,.4); }
 .rotulo img { width: 100%; height: 100%; object-fit: cover; }
+.pino-v { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #999 60%, #555); }
+/* reflexo de luz no vinil: parado enquanto o disco gira, como na vida real */
+.brilho-disco {
+  position: absolute; inset: 15px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.22) 13%, transparent 18% 50%, rgba(255,255,255,.16) 63%, transparent 68%);
+  mask: radial-gradient(circle, transparent 18px, #000 19px); -webkit-mask: radial-gradient(circle, transparent 18px, #000 19px);
+}
 .vitrola.tocando .disco-vitrola { opacity: 1; animation: gira 1.8s linear infinite; }
-.braco { position: absolute; right: 54px; top: 22px; width: 10px; height: 120px; transform-origin: 5px 5px; transform: rotate(-28deg); transition: transform .9s ease-in-out; }
-.braco::before { content: ''; position: absolute; left: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%; background: #ddd; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
-.braco i { position: absolute; left: 3px; top: 6px; width: 4px; height: 110px; background: linear-gradient(90deg, #aaa, #fff, #aaa); border-radius: 2px; }
-.braco i::after { content: ''; position: absolute; left: -4px; bottom: -8px; width: 12px; height: 16px; background: #555; border-radius: 2px; }
-.vitrola.tocando .braco { transform: rotate(14deg); }
-.botao-v { position: absolute; right: 18px; width: 18px; height: 18px; border-radius: 50%; background: #f2c94c; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
-.b1 { bottom: 18px; } .b2 { bottom: 44px; background: var(--vermelho); }
-.vitrola.tocando .b2 { box-shadow: 0 0 10px var(--vermelho); }
-.player-frase { font-family: var(--titulo); font-size: 25px; text-align: center; margin: 14px 0 8px; line-height: 1.2; min-height: 1px; }
+.vitrola.tocando .brilho-disco { opacity: 1; }
+
+/* braço: pivô, contrapeso, tubo cromado e cápsula; desce sobre o disco e vai andando pro meio */
+.braco { position: absolute; right: 34px; top: 30px; width: 0; height: 0; transform: rotate(-4deg); transition: transform 1s cubic-bezier(.4,0,.2,1); z-index: 2; }
+.braco .pivo { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fafafa, #9a9a9a 55%, #5b5b5b); box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.braco .peso { position: absolute; left: -8px; top: -38px; width: 16px; height: 20px; border-radius: 4px; background: linear-gradient(90deg, #3a3a3a, #8a8a8a 45%, #2a2a2a); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+.braco .tubo { position: absolute; left: -2.5px; top: -20px; width: 5px; height: 160px; border-radius: 3px; background: linear-gradient(90deg, #8d8d8d, #fff 45%, #a5a5a5); box-shadow: 2px 3px 4px rgba(0,0,0,.35); }
+.braco .cabeca { position: absolute; left: -8px; top: 132px; width: 14px; height: 24px; border-radius: 2px 2px 4px 4px; transform: rotate(18deg); background: linear-gradient(90deg, #1d1d1d, #4a4a4a 50%, #1d1d1d); box-shadow: 2px 3px 4px rgba(0,0,0,.45); }
+.vitrola.tocando .braco { animation: braco-anda 180s linear 1s forwards; transform: rotate(47deg); }
+@keyframes braco-anda { from { transform: rotate(47deg); } to { transform: rotate(60deg); } }
+
+.controles { position: absolute; left: 14px; right: 14px; bottom: 9px; height: 22px; display: flex; align-items: center; gap: 9px; }
+.led { width: 9px; height: 9px; border-radius: 50%; background: #5b1414; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); transition: .3s; }
+.vitrola.tocando .led { background: #ff4a4a; box-shadow: 0 0 8px 2px rgba(255,70,70,.8); }
+.rpm { font: 700 11px/1 system-ui, sans-serif; color: #f6e3c8; letter-spacing: .05em; padding: 3px 6px; border-radius: 10px; background: rgba(0,0,0,.25); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.visor { flex: 1; min-width: 0; height: 20px; overflow: hidden; border-radius: 4px; background: linear-gradient(#0f1f14, #16301e); box-shadow: inset 0 1px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.15); display: flex; align-items: center; }
+.visor-txt { white-space: nowrap; padding: 0 8px; font: 12px/1 ui-monospace, Consolas, monospace; color: #7dffb0; text-shadow: 0 0 4px rgba(90,255,150,.7); }
+.visor-txt.rola { padding-left: 100%; animation: rola-visor 9s linear infinite; }
+@keyframes rola-visor { to { transform: translateX(-100%); } }
+
+.player-frase { font-family: var(--titulo); font-size: 25px; text-align: center; margin: 22px 0 8px; line-height: 1.2; min-height: 1px; }
 .player iframe { width: 100%; border-radius: 12px; border: 0; }
-.caixote { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; margin-top: 10px; padding: 0 10px 0 0; }
+
+/* caixote de feira com os discos em pé */
+.caixote {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 12px; margin-top: 14px; padding: 16px 14px 12px;
+  border: 10px solid transparent; border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.18), transparent 30%) padding-box,
+    linear-gradient(#e3c79b, #d1b07f) padding-box,
+    repeating-linear-gradient(90deg, #845131 0 22px, #6b3f23 22px 24px, #8d5a37 24px 46px, #5f371e 46px 48px) border-box;
+  box-shadow: 0 10px 18px rgba(70,40,20,.35), inset 0 0 0 1px rgba(0,0,0,.25);
+}
+.caixote::before {
+  content: '♥ nós'; position: absolute; top: -18px; right: 8px; z-index: 3; padding: 5px 9px; border-radius: 50%;
+  font-family: var(--titulo); font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a9a, var(--vermelho));
+  transform: rotate(12deg); box-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
 .lp { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; transform: rotate(var(--r)); }
 .lp-disco { position: absolute; top: 4px; left: 30%; width: 86%; aspect-ratio: 1; transition: transform .4s, opacity .3s; }
-.lp:hover .lp-disco { transform: translateX(10px); }
+.lp:hover .lp-disco, .lp:focus-visible .lp-disco { transform: translateX(12px) rotate(40deg); }
 .lp.tirado .lp-disco { opacity: 0; }
-.lp-capa { position: relative; width: 92%; aspect-ratio: 1; background: var(--vermelho); box-shadow: 0 6px 12px rgba(90,60,40,.3); }
-.lp-capa img { width: 100%; height: 100%; object-fit: cover; }
-.lp-titulo { font-family: var(--titulo); font-size: 18px; margin-top: 6px; line-height: 1.05; max-width: 100%; overflow-wrap: anywhere; }
-.lp-artista { font-size: 16px; opacity: .65; }
+.lp-capa {
+  position: relative; width: 92%; aspect-ratio: 1; background: var(--vermelho); border-radius: 2px; overflow: hidden;
+  box-shadow: 1px 1px 0 #f4ede0, 2px 2px 0 #d9cfbd, 0 8px 12px rgba(70,40,20,.35);
+}
+.lp-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* marca de anel de disco gasto na capa + papel envelhecido */
+.lp-capa::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(255,255,255,.2) 42%, transparent 45%),
+    linear-gradient(135deg, rgba(255,255,255,.22), transparent 35%, transparent 70%, rgba(0,0,0,.18));
+}
+.lp.tirado .lp-capa { outline: 2px solid var(--vermelho); outline-offset: 2px; }
+.lp-titulo { font-family: var(--titulo); font-size: 18px; margin-top: 7px; line-height: 1.05; max-width: 100%; overflow-wrap: anywhere; color: #3d2412; }
+.lp-artista { font-size: 15px; opacity: .7; line-height: 1.05; color: #3d2412; }
 .playlist { display: block; text-align: center; margin: 22px auto 0; padding: 10px 18px; width: fit-content; border: 2px solid #1db954; color: #1a9e48; border-radius: 30px; text-decoration: none; font-family: var(--titulo); font-size: 20px; }
 
 /* ---------- 7. meu coração ---------- */

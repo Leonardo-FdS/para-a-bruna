@@ -814,9 +814,13 @@ CAP[6] = {
     const m = C.musicas;
     return `<div class="vitrola">
         <div class="vitrola-caixa">
-          <div class="prato"><div class="disco-vitrola"><span class="rotulo"></span></div></div>
-          <div class="braco"><i></i></div>
-          <span class="botao-v b1"></span><span class="botao-v b2"></span>
+          <div class="prato"><span class="tapete"></span>
+            <div class="disco-vitrola"><span class="rotulo"></span><i class="pino-v"></i></div>
+            <span class="brilho-disco"></span>
+          </div>
+          <div class="braco"><i class="peso"></i><i class="tubo"></i><i class="cabeca"></i><span class="pivo"></span></div>
+          <div class="controles"><span class="led"></span><span class="rpm">33⅓</span>
+            <span class="visor"><span class="visor-txt">escolha um disco ♥</span></span></div>
         </div>
       </div>
       <p class="player-frase"></p>
@@ -827,7 +831,7 @@ CAP[6] = {
           <span class="lp-disco"></span><span class="lp-capa">${foto(f.capa)}</span>
           <span class="lp-titulo">${esc(f.titulo)}</span><span class="lp-artista">${esc(f.artista)}</span>
         </button>`).join('')}</div>
-      <a class="playlist" href="${esc(m.playlist)}" target="_blank" rel="noopener">♫ ouvir nossa playlist</a>`;
+      ${m.playlist ? `<a class="playlist" href="${esc(m.playlist)}" target="_blank" rel="noopener">♫ ouvir nossa playlist</a>` : ''}`;
   },
   ligar: sec => {
     const vit = $('.vitrola', sec), disco = $('.disco-vitrola', sec);
@@ -844,6 +848,7 @@ CAP[6] = {
         [r1.left + r1.width / 2, r1.top + r1.height / 2], [(r1.left + r2.left) / 2, Math.min(r1.top, r2.top) - 80],
         [r2.left + r2.width / 2, r2.top + r2.height / 2], { dur: 900, gira: false, escala: [1, r2.width / r1.width] });
       $('.rotulo', sec).innerHTML = foto(f.capa);
+      $('.visor', sec).innerHTML = `<span class="visor-txt rola">${esc(f.titulo)} · ${esc(f.artista)}</span>`;
       vit.classList.add('tocando');
       vit.classList.remove('trocando');
       som.tocar('plim');
@@ -1275,7 +1280,7 @@ async function viradaFinal() {
 }
 
 // ---------------- diagnóstico: abra o site com #debug ----------------
-const VERSAO = '9';
+const VERSAO = '10';
 if (location.hash.includes('debug')) {
   const caixa = document.createElement('pre');
   caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:10px;' +
