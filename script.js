@@ -663,6 +663,195 @@ CAP[4] = {
   },
 };
 
+// ---------------- 5a. a saga da garagem: GPS dando voltas no quarteirão + a rua desenhada ----------------
+// quarteirão desenhado a partir do mapa (viewBox 340x250): avenida, R. Alberto Werner, R. Roberto Hartke e a volta
+const SAGA_ROTA = [[125, -10], [119, 30], [108, 110], [301, 158], [313, 12], [119, 30], [108, 110], [301, 158], [313, 12], [119, 30], [108, 110], [205, 134]];
+const trechos = pts => { let L = 0; return pts.slice(1).map((p, i) => { const a = pts[i], l = Math.hypot(p[0] - a[0], p[1] - a[1]), t = { a, p, ini: L, l }; L += l; return t; }); };
+const pontoEm = (tr, L) => {
+  const t = tr.find(t => L <= t.ini + t.l) || tr[tr.length - 1], k = Math.min(1, Math.max(0, (L - t.ini) / t.l));
+  return [t.a[0] + (t.p[0] - t.a[0]) * k, t.a[1] + (t.p[1] - t.a[1]) * k];
+};
+const GPS_MAPA = `<svg class="gps-mapa" viewBox="0 0 340 250" aria-hidden="true">
+  <rect width="340" height="250" fill="#1b2838"/>
+  <g fill="#243548">
+    <path d="M131 42 L300 26 L290 142 L122 101Z"/><path d="M-5 -5 H112 L107 18 L-5 -2Z" opacity=".7"/>
+    <path d="M-5 14 L106 36 L96 118 L-5 112Z"/><path d="M-5 128 L94 132 L90 196 L-5 186Z"/>
+    <path d="M122 124 L340 180 V255 H92Z"/><path d="M-5 206 L88 232 L86 255 H-5Z"/><path d="M326 -5 H345 V160 L318 156Z"/>
+  </g>
+  <g fill="#2c4058"><rect x="150" y="50" width="30" height="22" transform="rotate(-5 150 50)"/><rect x="196" y="44" width="40" height="28" transform="rotate(-5 196 44)"/>
+    <rect x="250" y="40" width="30" height="40" transform="rotate(-5 250 40)"/><rect x="150" y="84" width="44" height="22" transform="rotate(12 150 84)"/>
+    <rect x="220" y="96" width="50" height="26" transform="rotate(12 220 96)"/><rect x="150" y="160" width="40" height="30" transform="rotate(14 150 160)"/>
+    <rect x="230" y="186" width="56" height="34" transform="rotate(14 230 186)"/><rect x="20" y="50" width="54" height="40"/><rect x="18" y="140" width="50" height="34"/></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#34495f" stroke-width="17"><path d="M125 -10 L85 270"/><path d="M-10 8 L119 30 L340 10"/><path d="M108 110 L345 169"/><path d="M318 -10 L300 180"/><path d="M-10 196 L92 222"/></g>
+    <g stroke="#4a6382" stroke-width="12"><path d="M125 -10 L85 270"/><path d="M-10 8 L119 30 L340 10"/><path d="M108 110 L345 169"/><path d="M318 -10 L300 180"/><path d="M-10 196 L92 222"/></g>
+  </g>
+  <g class="gps-nome"><text x="22" y="15" transform="rotate(9.7 22 15)">R. Alberto Werner</text>
+    <text x="226" y="160" transform="rotate(14 226 160)">R. Roberto Hartke</text>
+    <text x="8" y="203" transform="rotate(14.3 8 203)">R. Eduardo J. Pereira</text></g>
+  <path class="gps-rastro" d="M${SAGA_ROTA.join(' L')}"/>
+  <circle class="gps-onda" cx="205" cy="134" r="10"/>
+  <g transform="translate(193 102)"><path d="M12 32 C12 32 1 20 1 12 a11 11 0 0 1 22 0 C23 20 12 32 12 32Z" fill="url(#g-pino)"/><circle cx="12" cy="12" r="4.5" fill="#fff"/></g>
+</svg>`;
+// a rua vista da calçada da frente, desenhada a partir da foto
+const RUA_CENA = `<svg class="rua-svg" viewBox="0 0 340 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="r-ceu" x2="0" y2="1"><stop offset="0" stop-color="#7dbcec"/><stop offset="1" stop-color="#e2f2fb"/></linearGradient>
+    <pattern id="r-paver" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#a79c8b"/><path d="M0 6 L3.5 .6 H10.5 L14 6 L10.5 11.4 H3.5Z" fill="#c4b8a5"/></pattern>
+    <pattern id="r-azulejo" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#2a3650"/><path d="M0 0 H9 M0 0 V9" stroke="#1b2438" stroke-width=".8"/></pattern>
+    <pattern id="r-cobogo" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#d08f5d"/><circle cx="4.5" cy="4.5" r="2.8" fill="#7a4526"/><rect x="3.5" y="3.5" width="2" height="2" fill="#d08f5d"/></pattern>
+    <pattern id="r-janela-b" width="16" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="10" height="11" fill="#9cc3df" stroke="#fff" stroke-width="1.2"/><path d="M2 15 H14" stroke="#c8b08b" stroke-width="1.6"/></pattern>
+    <pattern id="r-janela-w" width="18" height="20" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="12" height="12" fill="#a9cbe3" stroke="#d9dde2" stroke-width="1"/><path d="M5 5 L9 9" stroke="#fff" stroke-width="1" opacity=".7"/></pattern>
+    <linearGradient id="r-portao" x2="0" y2="1"><stop offset="0" stop-color="#e3e5e8"/><stop offset="1" stop-color="#b3b7bd"/></linearGradient>
+    <radialGradient id="r-luz-garagem" cy="0"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="340" height="190" fill="url(#r-ceu)"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="60" cy="26" rx="26" ry="8"/><ellipse cx="78" cy="21" rx="16" ry="9"/><ellipse cx="190" cy="14" rx="20" ry="6"/></g>
+  <!-- prédio branco do fundo e prédio bege com sacadas -->
+  <rect x="150" y="24" width="62" height="166" fill="#eef1f4"/><rect x="154" y="30" width="54" height="120" fill="url(#r-janela-w)" opacity=".7"/>
+  <rect x="112" y="6" width="94" height="180" fill="#e9d2ae"/><rect x="112" y="6" width="94" height="6" fill="#d9bf96"/>
+  <rect x="118" y="16" width="82" height="128" fill="url(#r-janela-b)"/><rect x="112" y="148" width="94" height="38" fill="#d7bd95"/>
+  <g class="portao-desenho p-b"><rect x="136" y="154" width="46" height="32" fill="#8a5a36"/>
+    <path d="M141 154 V186 M147 154 V186 M153 154 V186 M159 154 V186 M165 154 V186 M171 154 V186 M177 154 V186" stroke="#6a4227" stroke-width="1.2"/></g>
+  <!-- casa de telhado laranja com muro e grade -->
+  <rect x="0" y="118" width="104" height="40" fill="#f3ead2"/><rect x="64" y="126" width="18" height="14" fill="#9cc3df" stroke="#fff" stroke-width="1.5"/>
+  <path d="M-6 121 L18 96 H88 L112 121Z" fill="url(#g-telhado)"/>
+  <path d="M4 112 H104 M12 104 H96" stroke="#9c3526" stroke-width=".8" opacity=".6"/>
+  <rect x="0" y="150" width="108" height="36" fill="#ece2c8"/><rect x="0" y="147" width="108" height="4" fill="#d7caa8"/>
+  <g class="portao-desenho p-a"><rect x="34" y="146" width="44" height="40" fill="#2b2b2b" opacity=".12"/>
+    <path d="M34 148 H78 M34 184 H78 M38 148 V186 M44 148 V186 M50 148 V186 M56 148 V186 M62 148 V186 M68 148 V186 M74 148 V186" stroke="#222" stroke-width="1.6"/></g>
+  <!-- coqueiro -->
+  <path d="M100 187 Q94 132 109 74" fill="none" stroke="url(#g-tronco)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M98 170 h6 M97 156 h6 M97 142 h6 M99 128 h6 M101 114 h6 M104 100 h6 M106 88 h5" stroke="#6b4428" stroke-width="1" opacity=".5"/>
+  <g class="folhas-coqueiro" fill="#4f9a4c">
+    <path d="M109 74 Q84 62 70 76 Q90 68 109 76Z"/><path d="M109 74 Q90 52 72 56 Q94 60 109 76Z"/><path d="M109 74 Q112 48 100 38 Q112 54 111 76Z"/>
+    <path d="M109 74 Q130 50 146 56 Q126 60 111 76Z"/><path d="M109 74 Q136 64 148 80 Q128 70 110 77Z"/><path d="M109 74 Q100 90 92 104 Q104 88 111 77Z"/>
+    <path d="M109 74 Q124 88 128 104 Q118 88 110 77Z"/></g>
+  <circle cx="106" cy="78" r="3" fill="#8a6a2a"/><circle cx="111" cy="79" r="3" fill="#7a5a22"/>
+  <!-- prédio branco com faixa laranja, base de azulejo, cobogó, portão cinza e floreira -->
+  <rect x="206" y="-4" width="134" height="190" fill="#fbfbf8"/><rect x="206" y="-4" width="5" height="190" fill="#e4e4de"/>
+  <rect x="211" y="-4" width="16" height="146" fill="#d98a5f"/>
+  <path d="M211 12 H227 M211 34 H227 M211 56 H227 M211 78 H227 M211 100 H227 M211 122 H227" stroke="#a8593a" stroke-width="2"/>
+  <rect x="234" y="4" width="102" height="126" fill="url(#r-janela-w)"/>
+  <rect x="206" y="140" width="134" height="46" fill="url(#r-azulejo)"/><rect x="206" y="138" width="134" height="3" fill="#d8d8d2"/>
+  <rect x="300" y="144" width="36" height="22" fill="url(#r-cobogo)"/>
+  <g class="portao-desenho p-pedestre"><rect x="226" y="152" width="18" height="34" fill="#16202e"/><rect x="228" y="154" width="14" height="30" fill="#2e4256" opacity=".7"/><rect x="239" y="168" width="1.6" height="6" fill="#ccc"/></g>
+  <rect x="250" y="148" width="46" height="38" fill="#12161d"/><rect x="250" y="148" width="46" height="38" fill="url(#r-luz-garagem)"/>
+  <g class="porta-garagem"><rect x="250" y="148" width="46" height="38" fill="url(#r-portao)"/>
+    <path d="M250 152.5 H296 M250 157 H296 M250 161.5 H296 M250 166 H296 M250 170.5 H296 M250 175 H296 M250 179.5 H296 M250 184 H296" stroke="#9ca1a8" stroke-width=".9"/>
+    <rect x="270" y="160" width="6" height="4" rx="1" fill="#fff" stroke="#999" stroke-width=".5"/></g>
+  <rect x="300" y="172" width="40" height="15" fill="#1c2431"/>
+  <g fill="url(#g-folha)"><circle cx="306" cy="170" r="7"/><circle cx="316" cy="166" r="8"/><circle cx="327" cy="169" r="7"/><circle cx="337" cy="166" r="8"/></g>
+  <!-- poste, fios e placa da rua -->
+  <path d="M0 34 Q130 64 340 22 M0 44 Q150 80 340 34" fill="none" stroke="#3a3a3a" stroke-width=".7"/>
+  <rect x="201" y="112" width="3" height="76" fill="#8d939b"/>
+  <g transform="translate(166 112)"><rect width="74" height="15" rx="3" fill="#1f4fa0" stroke="#fff" stroke-width="1.2"/><text x="37" y="10.5" class="placa-rua">R. Roberto Hartke</text></g>
+  <!-- calçada e rua de bloquete -->
+  <rect y="186" width="340" height="10" fill="#d9d3c7"/><rect y="195" width="340" height="2" fill="#a59e90"/>
+  <rect y="197" width="340" height="43" fill="url(#r-paver)"/>
+</svg>`;
+const sagaHTML = s => `<div class="saga">
+    <h3 class="saga-titulo">${esc(s.titulo)}</h3>
+    <div class="celular"><div class="cel-tela">
+      <div class="gps-faixa"><span class="gps-seta">↱</span><span class="gps-msg">${esc(s.gps.inicio)}</span></div>
+      <div class="gps-area">${GPS_MAPA}<span class="gps-carro">${CARRO_TOPO}</span></div>
+      <div class="gps-rodape"><span>🔁 voltas no quarteirão: <b class="voltas">0</b></span><span>chegada: 19/12</span></div>
+      <button class="saga-comecar">▶ ${esc(s.botao)}</button>
+    </div></div>
+    <div class="rua">
+      <p class="rua-pergunta">${esc(s.pergunta)}</p>
+      <div class="rua-palco">${RUA_CENA}
+        <button class="portao" data-x="16.5" data-e="0" style="left:10%;top:60.8%;width:12.9%;height:16.7%" aria-label="portão da casa"></button>
+        <button class="portao" data-x="46.8" data-e="1" style="left:40%;top:64.2%;width:13.5%;height:13.3%" aria-label="portão do prédio bege"></button>
+        <button class="portao" data-x="80.3" data-certo="1" style="left:73.5%;top:61.7%;width:13.5%;height:15.8%" aria-label="portão cinza do prédio branco"></button>
+        <span class="carro-rua">${CARRO_LADO}</span>
+        <p class="rua-balao" hidden></p>
+      </div>
+      <p class="rua-achou">${esc(s.achou)}<small>${esc(s.depois)}</small></p>
+    </div>
+  </div>`;
+function ligarSaga(sec, aoFim) {
+  const s = C.encontro.saga, box = $('.saga', sec);
+  if (!s || !box) return;
+  const carro = $('.gps-carro', sec), rastro = $('.gps-rastro', sec), faixa = $('.gps-faixa', sec), voltas = $('.voltas', sec);
+  const tr = trechos(SAGA_ROTA), total = tr[tr.length - 1].ini + tr[tr.length - 1].l;
+  rastro.style.strokeDasharray = total;
+  const poe = L => {
+    const [x, y] = pontoEm(tr, L), [x0, y0] = pontoEm(tr, Math.max(0, L - 7)), [x1, y1] = pontoEm(tr, Math.min(total, L + 7));
+    carro.style.left = x / 3.4 + '%'; carro.style.top = y / 2.5 + '%';
+    carro.style.transform = `translate(-50%, -50%) rotate(${Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI + 90}deg)`;
+    rastro.style.strokeDashoffset = total - L;
+  };
+  const fala = (txt, cls = '', seta = '↱') => {
+    $('.gps-msg', faixa).textContent = txt; $('.gps-seta', faixa).textContent = seta;
+    faixa.className = 'gps-faixa ' + cls; reanimar(faixa, 'troca');
+  };
+  poe(0);
+  const meio = (i, k) => tr[i].ini + tr[i].l * k;   // ponto do trecho i (0..1)
+  const eventos = [
+    [meio(2, .5), () => { fala(s.gps.chegou, 'chegou', '🏁'); som.tocar('plim'); }],
+    [meio(2, .85), () => { fala(s.gps.cade, 'alerta', '?'); som.tocar('erro'); }],
+    [meio(3, 0), () => { fala(s.gps.recalcula, 'alerta', '↺'); voltas.textContent = 1; reanimar(voltas, 'pulo'); }],
+    [meio(6, .5), () => { fala(s.gps.deNovo, 'alerta', '😅'); som.tocar('buzina'); }],
+    [meio(7, 0), () => { fala(s.gps.recalcula, 'alerta', '↺'); voltas.textContent = 2; reanimar(voltas, 'pulo'); }],
+  ];
+  $('.saga-comecar', sec).onclick = async e => {
+    e.currentTarget.hidden = true;
+    box.classList.add('dirigindo');
+    som.tocar('vuush');
+    let feitos = 0;
+    await new Promise(fim => {
+      const t0 = performance.now(), vel = .16;   // px do mapa por ms
+      const passo = t => {
+        const L = reduz ? total : Math.min(total, (t - t0) * vel);
+        while (feitos < eventos.length && L >= eventos[feitos][0]) eventos[feitos++][1]();
+        poe(L);
+        L < total ? requestAnimationFrame(passo) : fim();
+      };
+      requestAnimationFrame(passo);
+    });
+    fala(s.gps.fim, 'chegou', '📍');
+    box.classList.remove('dirigindo');
+    await espera(1300);
+    box.classList.add('na-rua');
+    setTimeout(() => $('.rua', sec).scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'center' }), 300);
+  };
+  // a rua: ela escolhe o portão, o carrinho vai até lá
+  const carroRua = $('.carro-rua', sec), balao = $('.rua-balao', sec);
+  let indo = false, errou = 0;
+  const fala2 = (b, txt) => { balao.textContent = txt; balao.style.left = b.dataset.x + '%'; balao.hidden = false; reanimar(balao, 'abre'); };
+  $$('.portao', sec).forEach(b => b.onclick = async () => {
+    if (indo || b.classList.contains('tentado') || box.classList.contains('achou')) return;
+    indo = true;
+    balao.hidden = true;
+    carroRua.style.left = b.dataset.x + '%';
+    carroRua.classList.add('andando');
+    som.tocar('vuush');
+    await espera(reduz ? 0 : 1250);
+    carroRua.classList.remove('andando');
+    if (!b.dataset.certo) {
+      errou++;
+      b.classList.add('tentado');
+      som.tocar('buzina');
+      fala2(b, s.errados[+b.dataset.e] || '🙃');
+      indo = false;
+      return;
+    }
+    $('.porta-garagem', sec).classList.add('aberta');
+    som.tocar('plim');
+    if (!errou) fala2(b, s.deCara);
+    await espera(reduz ? 0 : 1100);
+    carroRua.classList.add('entra');
+    await espera(reduz ? 0 : 1300);
+    box.classList.add('achou');
+    som.tocar('acerto');
+    explosaoEm(b, { n: 30, raio: 150 });
+    chuva({ n: 30 });
+    await espera(900);
+    aoFim();
+  });
+}
+
 // ---------------- 5. o primeiro encontro: maquete 3D com o carrinho passando por cada parada ----------------
 const MAQ = { w: 340, ini: [170, 60], passo: 240 };
 function geoParadas(n) {
@@ -684,22 +873,21 @@ CAP[5] = {
   trava: true,
   html: () => {
     const e = C.encontro, paradas = e.paradas || [];
-    const topo = `<div class="encontro-topo">
-      <div class="mapa-moldura">${foto(e.mapa, 'mapa do lugar')}</div>
+    const topo = `${e.saga ? sagaHTML(e.saga) : ''}<div class="encontro-topo">
       <p class="etiqueta">${esc(e.etiqueta)}</p>
-      <p class="lugar">📍 ${esc(e.lugar)}</p>
+      <p class="lugar">📍 ${esc(e.lugar)}${e.cidade ? `<small>${esc(e.cidade)}</small>` : ''}</p>
       ${(e.fotos || []).length ? `<div class="encontro-fotos">${e.fotos.map((f, i) => `<div class="pola ef${i % 2}"><span class="fita"></span>${foto(f)}</div>`).join('')}</div>` : ''}
     </div>`;
-    if (!paradas.length) return `<div class="encontro">${topo}</div>`;
+    if (!paradas.length) return `<div class="encontro garagem-ok">${topo}</div>`;
     const { pts, h, d } = geoParadas(paradas.length);
     const marAte = h - 260;   // o mar acompanha as primeiras paradas; a última é "voltando pra casa"
     const enfeites = [];
-    for (let y = 40; y < marAte; y += 105) enfeites.push(emPe(282, y, '🌴', { tam: 30 }));
-    for (let y = 90; y < h - 20; y += 95) enfeites.push(emPe(28 + (y % 3) * 8, y, ['🌳', '🌲', '🏠', '🌳'][Math.floor(y / 95) % 4], { tam: 26 }));
-    pts.forEach(([x, y], i) => enfeites.push(emPe(x + (i % 2 ? -70 : 70), y - 60, ['🌷', '🌼', '🌺'][i % 3], { tam: 16 })));
-    for (let y = 120; y < marAte - 40; y += 230) enfeites.push(emPe(318, y, '⛵', { cls: 'barco3d', tam: 20 }));
+    for (let y = 40; y < marAte; y += 105) enfeites.push(emPe(282, y, MINI.coqueiro(), { cls: 'mini-pe' }));
+    for (let y = 90; y < h - 20; y += 95) enfeites.push(emPe(28 + (y % 3) * 8, y, [MINI.arvore, MINI.pinheiro, MINI.casinha, MINI.arvore][Math.floor(y / 95) % 4](), { cls: 'mini-pe' }));
+    pts.forEach(([x, y], i) => enfeites.push(emPe(x + (i % 2 ? -70 : 70), y - 60, MINI.flor(['#ff7aa8', '#ffb84d', '#c48bff'][i % 3]), { cls: 'mini-pe' })));
+    for (let y = 120; y < marAte - 40; y += 230) enfeites.push(emPe(318, y, MINI.veleiro(), { cls: 'barco3d mini-pe' }));
     return `<div class="encontro">${topo}
-      <h3 class="paradas-titulo">${esc(e.paradasTitulo || 'nossas paradas')}</h3>
+      <div class="paradas-bloco"><h3 class="paradas-titulo">${esc(e.paradasTitulo || 'nossas paradas')}</h3>
       <div class="palco3d sem-arraste">
         <div class="tabuleiro3d" style="width:${MAQ.w}px;height:${h}px">
           <svg width="${MAQ.w}" height="${h}" viewBox="0 0 ${MAQ.w} ${h}" aria-hidden="true">
@@ -714,9 +902,9 @@ CAP[5] = {
           </svg>
           ${enfeites.join('')}
           ${emPe(MAQ.ini[0] + 44, MAQ.ini[1] + 6, '<b>início ♥</b>', { cls: 'placa3d' })}
-          ${paradas.map((p, i) => emPe(pts[i][0], pts[i][1] - 6, p.emoji || '📍', { cls: 'parada3d', tam: 46 }) +
+          ${paradas.map((p, i) => emPe(pts[i][0], pts[i][1] - 6, `<span class="selo-parada">${p.emoji || '♥'}</span>${MINI.pino()}`, { cls: 'parada3d' }) +
             emPe(pts[i][0] + (i % 2 ? -10 : 10), pts[i][1] + 52, `<b>${i + 1}. ${esc(p.nome)}</b>`, { cls: 'placa3d' })).join('')}
-          ${emPe(...MAQ.ini, '<span>🚗</span>', { cls: 'carro3d', tam: 34 })}
+          ${emPe(...MAQ.ini, `<span>${CARRO_LADO}</span>`, { cls: 'carro3d' })}
         </div>
       </div>
       <button class="dirigir">🚗 <span></span></button>
@@ -724,10 +912,15 @@ CAP[5] = {
         <span class="parada-nome">${esc(p.nome)}</span></li>`).join('')}</ol>
       <div class="parada-pop" hidden><div class="pop-cartao"><div class="pop-midia"></div>
         <p class="pop-nome"></p><p class="pop-leg"></p><p class="pop-fechar">toque pra continuar →</p></div></div>
-    </div>`;
+    </div></div>`;
   },
   ligar: sec => {
     const paradas = C.encontro.paradas || [];
+    ligarSaga(sec, () => {
+      $('.encontro', sec).classList.add('garagem-ok');
+      CAP[5].entrar(sec, true);
+      setTimeout(() => $('.encontro-topo', sec).scrollIntoView({ behavior: reduz ? 'auto' : 'smooth', block: 'start' }), 600);
+    });
     if (!paradas.length) return;
     const { pts, h } = geoParadas(paradas.length);
     const palco3 = $('.palco3d', sec), tab = $('.tabuleiro3d', sec), carro = $('.carro3d', sec), botao = $('.dirigir', sec);
@@ -799,8 +992,8 @@ CAP[5] = {
     palco3.addEventListener('click', dirige);
     marca();
   },
-  entrar: sec => {
-    reanimar($('.encontro', sec), 'anima');
+  entrar: (sec, soMaquete) => {
+    if (!soMaquete) reanimar($('.encontro', sec), 'anima');
     const p = $('.palco3d', sec);
     if (p && !p.classList.contains('visao')) { p.classList.remove('em3d'); void p.offsetWidth; requestAnimationFrame(() => p.classList.add('em3d')); }
   },
@@ -1280,7 +1473,7 @@ async function viradaFinal() {
 }
 
 // ---------------- diagnóstico: abra o site com #debug ----------------
-const VERSAO = '10';
+const VERSAO = '11';
 if (location.hash.includes('debug')) {
   const caixa = document.createElement('pre');
   caixa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:10px;' +

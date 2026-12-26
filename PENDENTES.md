@@ -3,8 +3,8 @@
 Tudo isso fica em `conteudo.js`. O que não for preenchido continua aparecendo como texto marcado.
 
 ## Conteúdo que só o Léo pode mandar
-- [ ] **Cap. 2, De longe** (`longe.texto`): onde e como vocês se conheceram, e qual foi a primeira mensagem.
-- [ ] **Cap. 5, Primeiro encontro** (`encontro.lugar`): nome do lugar e cidade, com foto ou vídeo se tiver.
+- [ ] **Cap. 2, De longe** (`longe.texto`): onde e como vocês se conheceram. A frase da primeira mensagem virou a saga da garagem.
+- [x] **Cap. 5, Primeiro encontro**: R. Roberto Hartke, no Gravatá, em Navegantes/SC. Os textos da saga ficam em `encontro.saga`.
 - [ ] **Cap. 6, Músicas** (`musicas.faixas[].frase`): as 6 frases são rascunhos meus; troque por "por que essa me lembra você".
 - [ ] **Cap. 6, Playlist** (`musicas.playlist`): link de uma playlist de vocês. Se ficar vazio, o botão não aparece.
 - [ ] **Cap. 8, Motivos de A a Z**: os que você já tiver. Os que faltarem eu sugiro e você edita.
@@ -14,7 +14,7 @@ Tudo isso fica em `conteudo.js`. O que não for preenchido continua aparecendo c
 ## Visual: refazer em ordem ("realista, mas com fofura")
 - [x] Cap. 2, 3 e 4
 - [x] Cap. 6: vitrola de madeira e caixote de discos com as capas reais
-- [ ] Cap. 5: miniaturas no lugar dos emojis do diorama (depois do lugar do encontro)
+- [x] Cap. 5: a saga da garagem (GPS e rua desenhada) e as paradas com miniaturas
 - [ ] Cap. 7: coração de vidro enchendo, com o monitor cardíaco
 - [ ] Cap. 8: pote com 26 bilhetinhos dobrados
 - [ ] Cap. 9: jogo da velha em lousa ou madeira

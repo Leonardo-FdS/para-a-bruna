@@ -42,7 +42,7 @@ window.CONTEUDO = {
     chegou: 'e um dia, ela pegou um avião…',
     texto: [
       'A gente se conheceu em [onde/como].',
-      'A primeira mensagem foi: "[escreva aqui]".',
+      'O primeiro encontro começou com uma saga: achar a garagem (kkk).',
       'Desde então, cada dia virou uma conversa que eu não queria que acabasse.',
     ],
   },
@@ -68,8 +68,27 @@ window.CONTEUDO = {
 
   encontro: {
     etiqueta: 'me leva de volta pra esse dia',
-    mapa: 'fotos/exemplo-mapa.svg',
-    lugar: '[Nome do lugar]',
+    lugar: 'Rua Roberto Hartke',
+    cidade: 'Gravatá · Navegantes/SC',
+    // a saga da garagem: primeiro o GPS dando voltas no quarteirão, depois a rua desenhada
+    saga: {
+      titulo: 'a saga da garagem',
+      botao: 'começar a saga',
+      gps: {
+        inicio: 'Siga pela R. Roberto Hartke',
+        chegou: 'Você chegou ao seu destino! 🏁',
+        cade: '…cadê a garagem? 🤔',
+        recalcula: 'Recalculando rota…',
+        deNovo: 'de novo?! 😅',
+        fim: 'é aqui… será? 👀',
+      },
+      pergunta: 'qual desses é o portão da garagem? toque nele',
+      // o que aparece em cada portão errado (casa do vizinho, prédio do lado)
+      errados: ['isso é a casa do vizinho, amor 😂', 'esse é do prédio do lado… 🙃'],
+      deCara: 'de primeira?! a gente levou bem mais tempo kkk',
+      achou: 'ACHAMOS! ♥',
+      depois: 'e o resto virou a nossa história',
+    },
     fotos: ['fotos/carro.jpg', 'fotos/praia-melhor.jpg'],
     // As paradas aparecem num mapa, na ordem; ao tocar, abre a foto. emoji = desenho do pino
     paradasTitulo: 'nossas paradas',

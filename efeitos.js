@@ -53,6 +53,7 @@ const som = (() => {
     beijo: () => tom(900, .18, .2, 'sine', 0, 2200),
     au: () => { tom(420, .12, .25, 'sawtooth', 0, 260); tom(460, .14, .22, 'sawtooth', .18, 280); },
     tic: () => tom(1800, .03, .08, 'square'),
+    buzina: () => [0, .26].forEach(d => { tom(440, .18, .1, 'square', d); tom(554, .18, .08, 'square', d); }),
   };
   return {
     iniciar() { if (!ctx) try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} ctx?.resume?.(); },

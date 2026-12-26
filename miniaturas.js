@@ -110,3 +110,31 @@ const AVIAO_TOPO = `<svg class="aviao-topo" viewBox="0 0 80 80" aria-hidden="tru
   <path d="M20 37.5 H58" stroke="#5b6b85" stroke-width="1.1" stroke-dasharray="1.4 2.2"/>
   <path d="M10.5 38.2c-.9-1.8-3.6-.9-2.6 1.2l2.6 2.4 2.6-2.4c1-2.1-1.7-3-2.6-1.2z" fill="#fff"/>
 </svg>`;
+
+// carrinho vermelho de lado (olhando pra direita): lataria brilhante, vidros, rodas com calota que giram
+const CARRO_LADO = `<svg class="carro-lado" viewBox="0 0 84 44" aria-hidden="true">
+  <ellipse cx="42" cy="40" rx="36" ry="3.5" fill="rgba(0,0,0,.25)"/>
+  <path d="M6 30 Q4 22 12 20 L22 19 Q28 8 40 7 L52 7 Q60 7 66 18 L74 20 Q81 22 80 30 L80 33 Q80 35 77 35 L9 35 Q6 35 6 32Z" fill="url(#g-pino)"/>
+  <path d="M25 19 Q30 10 40 9.5 L45 9.5 L45 19Z" fill="#bfe3f5"/><path d="M48 9.5 L52 9.5 Q58 10 63 19 L48 19Z" fill="#a9d6ee"/>
+  <path d="M28 17 L33 11" stroke="#fff" stroke-width="1.6" opacity=".8"/>
+  <path d="M12 24 H76" stroke="#fff" stroke-width="1.2" opacity=".35"/>
+  <rect x="44" y="22" width="6" height="1.6" rx=".8" fill="#7d0b10"/>
+  <path d="M33 25.5c-.7-1.4-2.8-.7-2 .9l2 1.9 2-1.9c.8-1.6-1.3-2.3-2-.9z" fill="#fff"/>
+  <path d="M75 23 Q79 24 79.5 27 L75 27Z" fill="#fff6c2"/><rect x="6" y="24" width="3" height="4" rx="1" fill="#ffb3b3"/>
+  <g class="roda" style="transform-origin:22px 34px"><circle cx="22" cy="34" r="7" fill="#222"/><circle cx="22" cy="34" r="3.6" fill="url(#g-metal)"/><path d="M22 30.6 V37.4 M18.6 34 H25.4" stroke="#8a93a0" stroke-width="1"/></g>
+  <g class="roda" style="transform-origin:64px 34px"><circle cx="64" cy="34" r="7" fill="#222"/><circle cx="64" cy="34" r="3.6" fill="url(#g-metal)"/><path d="M64 30.6 V37.4 M60.6 34 H67.4" stroke="#8a93a0" stroke-width="1"/></g>
+</svg>`;
+
+// o mesmo carrinho visto de cima, apontando pra cima (pro GPS)
+const CARRO_TOPO = `<svg class="carro-topo" viewBox="0 0 20 34" aria-hidden="true">
+  <rect x="1" y="1" width="18" height="32" rx="7" fill="url(#g-pino)" stroke="#7d0b10" stroke-width=".8"/>
+  <path d="M4 9 Q10 5 16 9 L15 13 H5Z" fill="#2b3b55"/><path d="M5 24 H15 L16 28 Q10 30 4 28Z" fill="#2b3b55"/>
+  <path d="M10 18.2c-.7-1.4-2.8-.7-2 .9l2 1.9 2-1.9c.8-1.6-1.3-2.3-2-.9z" fill="#fff"/>
+  <rect x="3" y="1.6" width="3" height="2" rx="1" fill="#fff6c2"/><rect x="14" y="1.6" width="3" height="2" rx="1" fill="#fff6c2"/>
+</svg>`;
+
+// florzinha de canteiro
+MINI.flor = (cor = '#ff7aa8') => `<svg class="mini mini-flor" viewBox="0 0 20 26" aria-hidden="true">${sombraChao(10, 24, 6, 1.6)}
+  <path d="M10 23 V12" stroke="#3f8a47" stroke-width="1.6"/><path d="M10 18 q-5 -1 -6 -5 q5 0 6 5Z" fill="#5fa956"/>
+  ${[0, 72, 144, 216, 288].map(a => `<ellipse cx="10" cy="5.5" rx="3" ry="4" fill="${cor}" transform="rotate(${a} 10 9)"/>`).join('')}
+  <circle cx="10" cy="9" r="2.6" fill="#ffd34d"/></svg>`;
